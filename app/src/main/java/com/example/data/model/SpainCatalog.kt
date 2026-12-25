@@ -12,7 +12,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Noticias",
             accentColorHex = 0xFF005DAA,
-            badgeShort = "COPE"
+            badgeShort = "COPE",
+            logoUrl = "https://graph.facebook.com/COPE/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "cadena_ser",
@@ -22,7 +23,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Noticias",
             accentColorHex = 0xFFE6A100,
-            badgeShort = "SER"
+            badgeShort = "SER",
+            logoUrl = "https://graph.facebook.com/cadenaser/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "esradio",
@@ -32,7 +34,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Noticias",
             accentColorHex = 0xFF1F4E79,
-            badgeShort = "esR"
+            badgeShort = "esR",
+            logoUrl = "https://graph.facebook.com/esradio/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "onda_cero",
@@ -42,7 +45,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Noticias",
             accentColorHex = 0xFF007A33,
-            badgeShort = "OC"
+            badgeShort = "OC",
+            logoUrl = "https://graph.facebook.com/ondacero/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "rne_4",
@@ -52,7 +56,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Noticias",
             accentColorHex = 0xFFB03A2E,
-            badgeShort = "R4"
+            badgeShort = "R4",
+            logoUrl = "https://pbs.twimg.com/profile_images/1849411372498530304/xy9er_VU_200x200.jpg"
         ),
         MediaChannel(
             id = "rne_5",
@@ -62,7 +67,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Noticias",
             accentColorHex = 0xFFC0392B,
-            badgeShort = "R5"
+            badgeShort = "R5",
+            logoUrl = "https://pbs.twimg.com/profile_images/2116820353640964096/JDGVKMUL_200x200.jpg"
         ),
         MediaChannel(
             id = "rne_exterior",
@@ -72,7 +78,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Noticias",
             accentColorHex = 0xFF7D3C98,
-            badgeShort = "REE"
+            badgeShort = "REE",
+            logoUrl = "https://assets.radioplayer.org/724/724505/600/600/kywx5mfr.png"
         ),
         MediaChannel(
             id = "rne_1",
@@ -82,7 +89,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Noticias",
             accentColorHex = 0xFFD9531E,
-            badgeShort = "RNE"
+            badgeShort = "RNE",
+            logoUrl = "https://graph.facebook.com/radionacionalrne/picture?width=200&height=200"
         ),
 
         // Música
@@ -94,7 +102,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF0096D6,
-            badgeShort = "C100"
+            badgeShort = "C100",
+            logoUrl = "https://graph.facebook.com/CADENA100/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "cadena_dial",
@@ -104,7 +113,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF1E8449,
-            badgeShort = "CD"
+            badgeShort = "CD",
+            logoUrl = "https://graph.facebook.com/cadenadial/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "canal_fiesta",
@@ -114,7 +124,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF239B56,
-            badgeShort = "CFR"
+            badgeShort = "CFR",
+            logoUrl = "https://pbs.twimg.com/profile_images/2014607361843793920/uKfZnuel_200x200.jpg"
         ),
         MediaChannel(
             id = "flaix_fm",
@@ -124,7 +135,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFFD81B60,
-            badgeShort = "FLX"
+            badgeShort = "FLX",
+            logoUrl = "https://pbs.twimg.com/profile_images/1051761197127745541/whMnn4_K_200x200.jpg"
         ),
         MediaChannel(
             id = "flaixbac",
@@ -134,7 +146,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFFE91E63,
-            badgeShort = "FBAC"
+            badgeShort = "FBAC",
+            logoUrl = "https://pbs.twimg.com/profile_images/1164926188307001344/PtDeZDOO_200x200.jpg"
         ),
         MediaChannel(
             id = "gaztea",
@@ -144,7 +157,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF00ACC1,
-            badgeShort = "GZT"
+            badgeShort = "GZT",
+            logoUrl = "https://graph.facebook.com/gaztea/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "hit_fm",
@@ -154,7 +168,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFFE53935,
-            badgeShort = "HIT"
+            badgeShort = "HIT",
+            logoUrl = "https://graph.facebook.com/hitfm.es/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "kiss_fm",
@@ -164,7 +179,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFFC2185B,
-            badgeShort = "KISS"
+            badgeShort = "KISS",
+            logoUrl = "https://graph.facebook.com/kissfm.es/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "loca_fm",
@@ -174,7 +190,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF5E35B1,
-            badgeShort = "LOCA"
+            badgeShort = "LOCA",
+            logoUrl = "https://graph.facebook.com/LocaFmOficial/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "los40",
@@ -184,7 +201,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF8E24AA,
-            badgeShort = "L40"
+            badgeShort = "L40",
+            logoUrl = "https://graph.facebook.com/los40/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "los40_classic",
@@ -194,7 +212,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF512DA8,
-            badgeShort = "40CL"
+            badgeShort = "40CL",
+            logoUrl = "https://graph.facebook.com/Los40Classic.Oficial/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "los40_dance",
@@ -204,7 +223,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF00897B,
-            badgeShort = "40DN"
+            badgeShort = "40DN",
+            logoUrl = "https://graph.facebook.com/los40dance/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "los40_urban",
@@ -214,7 +234,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFFD84315,
-            badgeShort = "40UR"
+            badgeShort = "40UR",
+            logoUrl = "https://graph.facebook.com/los40urban/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "megastar_fm",
@@ -224,7 +245,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFFEF6C00,
-            badgeShort = "MEGA"
+            badgeShort = "MEGA",
+            logoUrl = "https://graph.facebook.com/MegaStarFM/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "rac_105",
@@ -234,7 +256,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF0288D1,
-            badgeShort = "R105"
+            badgeShort = "R105",
+            logoUrl = "https://graph.facebook.com/rac105/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "radiole",
@@ -244,7 +267,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFFC62828,
-            badgeShort = "OLÉ"
+            badgeShort = "OLÉ",
+            logoUrl = "https://graph.facebook.com/radiole/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "rne_3",
@@ -254,7 +278,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF2E6A60,
-            badgeShort = "R3"
+            badgeShort = "R3",
+            logoUrl = "https://graph.facebook.com/radio3/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "rock_fm",
@@ -264,7 +289,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Música",
             accentColorHex = 0xFF424242,
-            badgeShort = "ROCK"
+            badgeShort = "ROCK",
+            logoUrl = "https://graph.facebook.com/RockFM/picture?width=200&height=200"
         ),
 
         // Deportes
@@ -276,7 +302,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Deportes",
             accentColorHex = 0xFFD32F2F,
-            badgeShort = "MRC"
+            badgeShort = "MRC",
+            logoUrl = "https://graph.facebook.com/RadioMARCA/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "real_betis_radio",
@@ -286,7 +313,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Deportes",
             accentColorHex = 0xFF00954C,
-            badgeShort = "RBB"
+            badgeShort = "RBB",
+            logoUrl = "https://graph.facebook.com/realbetisbalompie/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "sevilla_fc_radio",
@@ -296,7 +324,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Deportes",
             accentColorHex = 0xFFB71C1C,
-            badgeShort = "SFC"
+            badgeShort = "SFC",
+            logoUrl = "https://graph.facebook.com/sevillafc/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "valencia_cf_radio",
@@ -306,7 +335,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Deportes",
             accentColorHex = 0xFFEF6C00,
-            badgeShort = "VCF"
+            badgeShort = "VCF",
+            logoUrl = "https://graph.facebook.com/ValenciaCF/picture?width=200&height=200"
         ),
 
         // Cultura y clásica
@@ -318,7 +348,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Cultura",
             accentColorHex = 0xFF3949AB,
-            badgeShort = "CMUS"
+            badgeShort = "CMUS",
+            logoUrl = "https://www.radio.de/300/catalunyamusica.png?version=62af98d08d7e7541f2cad9abc4c6edc2"
         ),
         MediaChannel(
             id = "rne_clasica",
@@ -328,7 +359,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Cultura",
             accentColorHex = 0xFF365573,
-            badgeShort = "RC"
+            badgeShort = "RC",
+            logoUrl = "https://graph.facebook.com/radioclasicartve/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "radio_galega_musica",
@@ -338,7 +370,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Cultura",
             accentColorHex = 0xFF00838F,
-            badgeShort = "RGM"
+            badgeShort = "RGM",
+            logoUrl = "https://graph.facebook.com/RadioGalegaMusica/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "radio_maria",
@@ -348,7 +381,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Cultura",
             accentColorHex = 0xFF1565C0,
-            badgeShort = "RM"
+            badgeShort = "RM",
+            logoUrl = "https://graph.facebook.com/RadioMariaSpa/picture?width=200&height=200"
         ),
 
         // Autonómicas
@@ -360,7 +394,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF283593,
-            badgeShort = "ÀP"
+            badgeShort = "ÀP",
+            logoUrl = "https://graph.facebook.com/APuntRadio/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "aragon_radio",
@@ -370,7 +405,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFFC62828,
-            badgeShort = "ARAG"
+            badgeShort = "ARAG",
+            logoUrl = "https://graph.facebook.com/aragonradio/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "canal_extremadura_radio",
@@ -380,7 +416,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF2E7D32,
-            badgeShort = "CEX"
+            badgeShort = "CEX",
+            logoUrl = "https://graph.facebook.com/CanalExtremadura/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "canal_sur_radio",
@@ -390,7 +427,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF00695C,
-            badgeShort = "CSR"
+            badgeShort = "CSR",
+            logoUrl = "https://graph.facebook.com/CanalSurRadioAndalucia/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "canarias_radio",
@@ -400,7 +438,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF0277BD,
-            badgeShort = "CR"
+            badgeShort = "CR",
+            logoUrl = "https://graph.facebook.com/LaRadioCanaria/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "catalunya_radio",
@@ -410,7 +449,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFFD84315,
-            badgeShort = "CATR"
+            badgeShort = "CATR",
+            logoUrl = "https://graph.facebook.com/catradio/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "cmm_radio",
@@ -420,7 +460,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF6A1B9A,
-            badgeShort = "CMM"
+            badgeShort = "CMM",
+            logoUrl = "https://graph.facebook.com/CMMediaes/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "euskadi_irratia",
@@ -430,7 +471,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF00796B,
-            badgeShort = "EI"
+            badgeShort = "EI",
+            logoUrl = "https://graph.facebook.com/Euskadi.Irratia/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "ib3_radio",
@@ -440,7 +482,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF00838F,
-            badgeShort = "IB3"
+            badgeShort = "IB3",
+            logoUrl = "https://graph.facebook.com/IB3org/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "onda_madrid",
@@ -450,7 +493,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFFC2185B,
-            badgeShort = "OM"
+            badgeShort = "OM",
+            logoUrl = "https://graph.facebook.com/ondamadridradio/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "rac1",
@@ -460,7 +504,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF1A237E,
-            badgeShort = "RAC1"
+            badgeShort = "RAC1",
+            logoUrl = "https://graph.facebook.com/rac1oficial/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "radio_euskadi",
@@ -470,7 +515,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF00695C,
-            badgeShort = "RE"
+            badgeShort = "RE",
+            logoUrl = "https://graph.facebook.com/radioeuskadi.RE/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "radio_galega",
@@ -480,7 +526,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF0277BD,
-            badgeShort = "RG"
+            badgeShort = "RG",
+            logoUrl = "https://graph.facebook.com/aradiogalega/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "rpa_asturias",
@@ -490,7 +537,8 @@ object SpainCatalog {
             channelType = ChannelType.RADIO,
             category = "Autonómicas",
             accentColorHex = 0xFF1976D2,
-            badgeShort = "RPA"
+            badgeShort = "RPA",
+            logoUrl = "https://graph.facebook.com/RTPAoficial/picture?width=200&height=200"
         )
     )
 
@@ -504,7 +552,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Generalistas",
             accentColorHex = 0xFF1B56A8,
-            badgeShort = "La1"
+            badgeShort = "La1",
+            logoUrl = "https://graph.facebook.com/la1detve/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "rtve_la2",
@@ -514,7 +563,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Generalistas",
             accentColorHex = 0xFF00877D,
-            badgeShort = "La2"
+            badgeShort = "La2",
+            logoUrl = "https://graph.facebook.com/la2detve/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "bom_cine",
@@ -524,7 +574,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Generalistas",
             accentColorHex = 0xFFD84315,
-            badgeShort = "BOM"
+            badgeShort = "BOM",
+            logoUrl = "https://pbs.twimg.com/profile_images/2132459019826601984/PFGgrKY6_200x200.png"
         ),
         MediaChannel(
             id = "el_toro_tv",
@@ -534,7 +585,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Generalistas",
             accentColorHex = 0xFFB71C1C,
-            badgeShort = "TORO"
+            badgeShort = "TORO",
+            logoUrl = "https://graph.facebook.com/eltorotv.es/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "rne_accesible_tv",
@@ -544,7 +596,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Generalistas",
             accentColorHex = 0xFFD9531E,
-            badgeShort = "RNE"
+            badgeShort = "RNE",
+            logoUrl = "https://graph.facebook.com/radionacionalrne/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "squirrel",
@@ -554,7 +607,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Generalistas",
             accentColorHex = 0xFF6A1B9A,
-            badgeShort = "SQRL"
+            badgeShort = "SQRL",
+            logoUrl = "https://pbs.twimg.com/profile_images/1868605710218514432/98bLWAHa_200x200.jpg"
         ),
         MediaChannel(
             id = "squirrel_2",
@@ -564,7 +618,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Generalistas",
             accentColorHex = 0xFF8E24AA,
-            badgeShort = "SQ2"
+            badgeShort = "SQ2",
+            logoUrl = "https://pbs.twimg.com/profile_images/2007038154994294784/NqJe7hvI_200x200.jpg"
         ),
         MediaChannel(
             id = "trece",
@@ -574,7 +629,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Generalistas",
             accentColorHex = 0xFF00695C,
-            badgeShort = "13"
+            badgeShort = "13",
+            logoUrl = "https://graph.facebook.com/TRECEtves/picture?width=200&height=200"
         ),
 
         // Informativos
@@ -586,7 +642,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Informativos",
             accentColorHex = 0xFFB84A39,
-            badgeShort = "24h"
+            badgeShort = "24h",
+            logoUrl = "https://pbs.twimg.com/profile_images/1634293543987453954/mb1Rzmso_200x200.jpg"
         ),
         MediaChannel(
             id = "canal_sur_noticias",
@@ -596,7 +653,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Informativos",
             accentColorHex = 0xFF00796B,
-            badgeShort = "CSMN"
+            badgeShort = "CSMN",
+            logoUrl = "https://graph.facebook.com/CanalSurNoticias/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "el_confidencial_tv",
@@ -606,7 +664,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Informativos",
             accentColorHex = 0xFF1A237E,
-            badgeShort = "EC"
+            badgeShort = "EC",
+            logoUrl = "https://graph.facebook.com/elconfidencial/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "el_pais_tv",
@@ -616,7 +675,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Informativos",
             accentColorHex = 0xFF1B4E8A,
-            badgeShort = "EP"
+            badgeShort = "EP",
+            logoUrl = "https://graph.facebook.com/elpais/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "euronews_es",
@@ -626,7 +686,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Informativos",
             accentColorHex = 0xFF0288D1,
-            badgeShort = "EURO"
+            badgeShort = "EURO",
+            logoUrl = "https://graph.facebook.com/es.euronews/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "exn24",
@@ -636,7 +697,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Informativos",
             accentColorHex = 0xFF2E7D32,
-            badgeShort = "EX24"
+            badgeShort = "EX24",
+            logoUrl = "https://graph.facebook.com/noticiasCEX/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "negocios_tv",
@@ -646,7 +708,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Informativos",
             accentColorHex = 0xFF004D40,
-            badgeShort = "NEG"
+            badgeShort = "NEG",
+            logoUrl = "https://graph.facebook.com/Negociostele/picture?width=200&height=200"
         ),
 
         // Deportes
@@ -658,7 +721,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Deportes",
             accentColorHex = 0xFFE67E22,
-            badgeShort = "TDP"
+            badgeShort = "TDP",
+            logoUrl = "https://graph.facebook.com/teledeporteRTVE/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "real_madrid_tv",
@@ -668,7 +732,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Deportes",
             accentColorHex = 0xFF283593,
-            badgeShort = "RMTV"
+            badgeShort = "RMTV",
+            logoUrl = "https://graph.facebook.com/RealMadrid/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "top_barca",
@@ -678,7 +743,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Deportes",
             accentColorHex = 0xFFA50044,
-            badgeShort = "FCB"
+            badgeShort = "FCB",
+            logoUrl = "https://graph.facebook.com/fcbarcelona/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "futsalmafer",
@@ -688,7 +754,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Deportes",
             accentColorHex = 0xFFEF6C00,
-            badgeShort = "FSAL"
+            badgeShort = "FSAL",
+            logoUrl = "https://graph.facebook.com/futsalmafer.tv/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "horse_tv",
@@ -698,7 +765,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Deportes",
             accentColorHex = 0xFF5D4037,
-            badgeShort = "HRSE"
+            badgeShort = "HRSE",
+            logoUrl = "https://graph.facebook.com/horsetvES/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "nautical_channel",
@@ -708,7 +776,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Deportes",
             accentColorHex = 0xFF0277BD,
-            badgeShort = "NAUT"
+            badgeShort = "NAUT",
+            logoUrl = "https://graph.facebook.com/nauticalchannelesp/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "vinx_tv",
@@ -718,7 +787,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Deportes",
             accentColorHex = 0xFFD81B60,
-            badgeShort = "VINX"
+            badgeShort = "VINX",
+            logoUrl = "https://graph.facebook.com/VinxTV/picture?width=200&height=200"
         ),
 
         // Infantil
@@ -730,7 +800,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Infantil",
             accentColorHex = 0xFF8E44AD,
-            badgeShort = "CLAN"
+            badgeShort = "CLAN",
+            logoUrl = "https://graph.facebook.com/clantve/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "infantil_extremadura",
@@ -740,7 +811,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Infantil",
             accentColorHex = 0xFF43A047,
-            badgeShort = "INF"
+            badgeShort = "INF",
+            logoUrl = "https://graph.facebook.com/CanalExtremadura/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "pequeradio_tv",
@@ -750,7 +822,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Infantil",
             accentColorHex = 0xFFF57C00,
-            badgeShort = "PEQ"
+            badgeShort = "PEQ",
+            logoUrl = "https://graph.facebook.com/Pequeradio/picture?width=200&height=200"
         ),
 
         // Autonómicas
@@ -762,7 +835,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF00695C,
-            badgeShort = "7TV"
+            badgeShort = "7TV",
+            logoUrl = "https://graph.facebook.com/7TelevisionAndalucia/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "tv_a_punt",
@@ -772,7 +846,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF283593,
-            badgeShort = "ÀP"
+            badgeShort = "ÀP",
+            logoUrl = "https://graph.facebook.com/apuntmedia/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "canal_33_madrid",
@@ -782,7 +857,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFFC2185B,
-            badgeShort = "C33"
+            badgeShort = "C33",
+            logoUrl = "https://yt3.googleusercontent.com/nMLOOCMI7LojDKtlKoYXJEmVin-_lbR4Y-TgAdQ7RvJvuinOI109sFGIl_HwbqlWn3g7qMDH=s200"
         ),
         MediaChannel(
             id = "canal_4_mallorca",
@@ -792,7 +868,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF00838F,
-            badgeShort = "C4"
+            badgeShort = "C4",
+            logoUrl = "https://graph.facebook.com/GRUP4COM/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "canal_extremadura_tv",
@@ -802,7 +879,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF2E7D32,
-            badgeShort = "CEX"
+            badgeShort = "CEX",
+            logoUrl = "https://graph.facebook.com/CanalExtremadura/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "canal_sur_2",
@@ -812,7 +890,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF00897B,
-            badgeShort = "CS2"
+            badgeShort = "CS2",
+            logoUrl = "https://graph.facebook.com/canalsurradioytv/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "canal_sur_andalucia",
@@ -822,7 +901,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF00695C,
-            badgeShort = "CSA"
+            badgeShort = "CSA",
+            logoUrl = "https://graph.facebook.com/canalsurradioytv/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "dejate_historias_tv",
@@ -832,7 +912,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF6D4C41,
-            badgeShort = "DDH"
+            badgeShort = "DDH",
+            logoUrl = "https://graph.facebook.com/DejateDeHistoriasTV/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "distrito_tv",
@@ -842,7 +923,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF455A64,
-            badgeShort = "DIST"
+            badgeShort = "DIST",
+            logoUrl = "https://graph.facebook.com/2004860103163343/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "etb_1",
@@ -852,7 +934,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF00796B,
-            badgeShort = "ETB1"
+            badgeShort = "ETB1",
+            logoUrl = "https://graph.facebook.com/eitb/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "etb_2",
@@ -862,7 +945,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF004D40,
-            badgeShort = "ETB2"
+            badgeShort = "ETB2",
+            logoUrl = "https://graph.facebook.com/eitb/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "popular_tv_cantabria",
@@ -872,7 +956,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF3949AB,
-            badgeShort = "PTVC"
+            badgeShort = "PTVC",
+            logoUrl = "https://graph.facebook.com/populartvcantabria/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "popular_tv_murcia",
@@ -882,7 +967,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF1E88E5,
-            badgeShort = "PTVM"
+            badgeShort = "PTVM",
+            logoUrl = "https://pbs.twimg.com/profile_images/2116849690226380800/JoFN9Vgz_200x200.jpg"
         ),
         MediaChannel(
             id = "tv_canaria",
@@ -892,7 +978,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF0277BD,
-            badgeShort = "RTVC"
+            badgeShort = "RTVC",
+            logoUrl = "https://graph.facebook.com/RadioTelevisionCanaria/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "tv_rioja",
@@ -902,7 +989,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFFC62828,
-            badgeShort = "TVR"
+            badgeShort = "TVR",
+            logoUrl = "https://pbs.twimg.com/profile_images/1777371033835569152/vuHm8KUZ_200x200.jpg"
         ),
         MediaChannel(
             id = "tv3_cat",
@@ -912,7 +1000,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFFD84315,
-            badgeShort = "TV3"
+            badgeShort = "TV3",
+            logoUrl = "https://pbs.twimg.com/profile_images/1269286508625891328/rVes9BS__200x200.png"
         ),
         MediaChannel(
             id = "tvg_1",
@@ -922,7 +1011,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF0277BD,
-            badgeShort = "TVG"
+            badgeShort = "TVG",
+            logoUrl = "https://graph.facebook.com/CRTVG/picture?width=200&height=200"
         ),
         MediaChannel(
             id = "tvg_2",
@@ -932,7 +1022,8 @@ object SpainCatalog {
             channelType = ChannelType.TV,
             category = "Autonómicas",
             accentColorHex = 0xFF00838F,
-            badgeShort = "TVG2"
+            badgeShort = "TVG2",
+            logoUrl = "https://graph.facebook.com/CRTVG/picture?width=200&height=200"
         )
     )
 

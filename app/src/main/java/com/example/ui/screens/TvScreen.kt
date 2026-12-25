@@ -79,6 +79,7 @@ import androidx.media3.ui.PlayerView
 import com.example.R
 import com.example.data.model.MediaChannel
 import com.example.media.PlaybackControllerHolder
+import com.example.ui.components.ChannelLogoBadge
 import com.example.ui.components.LivePulseBadge
 import java.text.Collator
 import java.util.Locale
@@ -328,6 +329,18 @@ fun TvScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 14.dp, vertical = 10.dp)
                     ) {
+                        activeChannel?.let { current ->
+                            ChannelLogoBadge(
+                                channelId = current.id,
+                                name = current.name,
+                                badgeShort = current.badgeShort,
+                                accentColorHex = current.accentColorHex,
+                                logoUrl = current.logoUrl,
+                                size = 38.dp,
+                                cornerRadius = 10.dp
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -337,7 +350,8 @@ fun TvScreen(
                                     text = activeChannel?.name ?: stringResource(R.string.tv_title),
                                     style = MaterialTheme.typography.titleLarge,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
                                 )
                                 if (activeChannel != null && playerError == null) {
                                     LivePulseBadge("VIVO")
@@ -481,20 +495,15 @@ fun TvScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp)
                     ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(accent.copy(alpha = 0.14f))
-                        ) {
-                            Text(
-                                text = channel.badgeShort.take(4),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = accent
-                            )
-                        }
+                        ChannelLogoBadge(
+                            channelId = channel.id,
+                            name = channel.name,
+                            badgeShort = channel.badgeShort,
+                            accentColorHex = channel.accentColorHex,
+                            logoUrl = channel.logoUrl,
+                            size = 44.dp,
+                            cornerRadius = 12.dp
+                        )
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(

@@ -188,20 +188,15 @@ fun PersistentMiniPlayer(
                     .fillMaxWidth()
                     .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
             ) {
-                Surface(
-                    color = Color(state.accentColorHex).copy(alpha = 0.16f),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = state.badgeShort.take(3),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(state.accentColorHex)
-                        )
-                    }
-                }
+                ChannelLogoBadge(
+                    channelId = state.activeStationId,
+                    name = state.stationName,
+                    badgeShort = state.badgeShort,
+                    accentColorHex = state.accentColorHex,
+                    logoUrl = state.logoUrl,
+                    size = 42.dp,
+                    cornerRadius = 11.dp
+                )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

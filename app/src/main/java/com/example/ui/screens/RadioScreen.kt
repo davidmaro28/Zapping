@@ -65,6 +65,7 @@ import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.model.MediaChannel
 import com.example.media.RadioPlaybackState
+import com.example.ui.components.ChannelLogoBadge
 import com.example.ui.components.LivePulseBadge
 
 import java.text.Collator
@@ -383,27 +384,42 @@ private fun RadioHeroPlayerCard(
                         }
                     }
                 }
-                Column(
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(16.dp)
                 ) {
-                    Text(
-                        text = if (playbackState.hasActiveSession) playbackState.stationName
-                        else "Tu radio",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (playbackState.hasActiveSession && playbackState.stationSubtitle.isNotBlank()) {
+                    if (playbackState.hasActiveSession) {
+                        ChannelLogoBadge(
+                            channelId = playbackState.activeStationId,
+                            name = playbackState.stationName,
+                            badgeShort = playbackState.badgeShort,
+                            accentColorHex = playbackState.accentColorHex,
+                            logoUrl = playbackState.logoUrl,
+                            size = 44.dp,
+                            cornerRadius = 12.dp
+                        )
+                    }
+                    Column {
                         Text(
-                            text = playbackState.stationSubtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.88f),
+                            text = if (playbackState.hasActiveSession) playbackState.stationName
+                            else "Tu radio",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = Color.White,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        if (playbackState.hasActiveSession && playbackState.stationSubtitle.isNotBlank()) {
+                            Text(
+                                text = playbackState.stationSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = 0.88f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
@@ -521,20 +537,15 @@ private fun RadioStationCard(
                 .fillMaxWidth()
                 .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp)
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(accent.copy(alpha = 0.14f))
-            ) {
-                Text(
-                    text = station.badgeShort.take(4),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = accent
-                )
-            }
+            ChannelLogoBadge(
+                channelId = station.id,
+                name = station.name,
+                badgeShort = station.badgeShort,
+                accentColorHex = station.accentColorHex,
+                logoUrl = station.logoUrl,
+                size = 46.dp,
+                cornerRadius = 13.dp
+            )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(

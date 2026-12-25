@@ -24,6 +24,7 @@ data class RadioPlaybackState(
     val stationSubtitle: String = "",
     val badgeShort: String = "",
     val accentColorHex: Long = 0xFFB84A39,
+    val logoUrl: String? = null,
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
     val hasActiveSession: Boolean = false,
@@ -101,6 +102,7 @@ object PlaybackControllerHolder {
                 stationSubtitle = station.subtitle,
                 badgeShort = station.badgeShort,
                 accentColorHex = station.accentColorHex,
+                logoUrl = station.logoUrl,
                 isBuffering = true,
                 hasActiveSession = true,
                 errorMessage = null
@@ -112,11 +114,14 @@ object PlaybackControllerHolder {
     }
 
     private fun startMediaItem(c: MediaController, station: MediaChannel) {
-        val metadata = MediaMetadata.Builder()
+        val metadataBuilder = MediaMetadata.Builder()
             .setTitle(station.name)
             .setArtist(station.subtitle)
             .setStation(station.name)
-            .build()
+        station.logoUrl?.takeIf { it.startsWith("http", ignoreCase = true) }?.let { url ->
+            metadataBuilder.setArtworkUri(url.toUri())
+        }
+        val metadata = metadataBuilder.build()
 
         val mediaItemBuilder = MediaItem.Builder()
             .setMediaId(station.id)
@@ -138,6 +143,7 @@ object PlaybackControllerHolder {
             stationSubtitle = station.subtitle,
             badgeShort = station.badgeShort,
             accentColorHex = station.accentColorHex,
+            logoUrl = station.logoUrl,
             isPlaying = false,
             isBuffering = true,
             hasActiveSession = true,
@@ -191,6 +197,7 @@ object PlaybackControllerHolder {
             stationSubtitle = station?.subtitle ?: meta?.artist?.toString().orEmpty(),
             badgeShort = station?.badgeShort ?: "RD",
             accentColorHex = station?.accentColorHex ?: 0xFFB84A39,
+            logoUrl = station?.logoUrl ?: meta?.artworkUri?.toString(),
             isPlaying = c.isPlaying,
             isBuffering = c.playbackState == Player.STATE_BUFFERING,
             hasActiveSession = hasItem,

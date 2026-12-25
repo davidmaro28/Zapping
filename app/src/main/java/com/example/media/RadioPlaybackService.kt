@@ -448,12 +448,16 @@ class RadioPlaybackService : MediaLibraryService() {
     }
 
     private fun toPlayableMediaItem(station: MediaChannel): MediaItem {
+        val artworkUri = station.logoUrl
+            ?.takeIf { it.startsWith("http", ignoreCase = true) }
+            ?.toUri()
+            ?: defaultArtworkUri
         val metadata = MediaMetadata.Builder()
             .setTitle(station.name)
             .setSubtitle("${station.category} · ${station.subtitle}")
             .setArtist(station.category)
             .setStation(station.name)
-            .setArtworkUri(defaultArtworkUri)
+            .setArtworkUri(artworkUri)
             .setIsBrowsable(false)
             .setIsPlayable(true)
             .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
