@@ -1,0 +1,6 @@
+{
+  "name": "Zapping",
+  "description": "Edición editorial serena con radio en directo en segundo plano, prensa RSS, YouTube, TV abierta, el tiempo y resumen diario con IA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

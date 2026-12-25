@@ -1,0 +1,200 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHttpUrl(url, maxLen) {
+      return url is string && url.size() >= 10 && url.size() <= maxLen && url.matches('^https?://.+');
+    }
+
+    function isValidStringList(items, maxSize) {
+      return items is list &&
+             items.size() <= maxSize &&
+             (items.size() == 0 || items[0] is string);
+    }
+
+    function isValidUserPreferences(data, userId) {
+      return data.userId == userId &&
+             data.cityName is string && data.cityName.size() >= 1 && data.cityName.size() <= 120 &&
+             (!('cityRegion' in data) || (data.cityRegion is string && data.cityRegion.size() <= 120)) &&
+             data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+             data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+             data.dailyLimit is int && data.dailyLimit >= 5 && data.dailyLimit <= 50 &&
+             isValidStringList(data.favoriteRadioIds, 50) &&
+             isValidStringList(data.favoriteTvIds, 50) &&
+             (!('lastDigestDate' in data) || (data.lastDigestDate is string && data.lastDigestDate.size() <= 32)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomFeed(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             isValidHttpUrl(data.url, 500) &&
+             data.feedType in ['rss_news', 'youtube_rss'] &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomChannel(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             isValidHttpUrl(data.streamUrl, 500) &&
+             data.channelType in ['radio', 'tv'] &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReadArticle(data, userId) {
+      return data.userId == userId &&
+             data.articleUrl is string && data.articleUrl.size() >= 1 && data.articleUrl.size() <= 600 &&
+             data.sourceName is string && data.sourceName.size() >= 1 && data.sourceName.size() <= 80 &&
+             data.readDate is string && data.readDate.size() >= 1 && data.readDate.size() <= 20 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // Per-user preferences (settings doc)
+    match /users/{userId}/preferences/{prefId} {
+      allow get: if isOwner(userId) && isValidId(prefId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(prefId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'cityName', 'latitude', 'longitude',
+                         'dailyLimit', 'favoriteRadioIds', 'favoriteTvIds',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'cityName', 'cityRegion', 'latitude', 'longitude',
+                         'dailyLimit', 'favoriteRadioIds', 'favoriteTvIds',
+                         'lastDigestDate', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserPreferences(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(prefId) &&
+                       isValidUserPreferences(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'cityName', 'cityRegion', 'latitude', 'longitude',
+                         'dailyLimit', 'favoriteRadioIds', 'favoriteTvIds',
+                         'lastDigestDate', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(prefId);
+    }
+
+    // Per-user custom RSS and YouTube feeds
+    match /users/{userId}/custom_feeds/{feedId} {
+      allow get: if isOwner(userId) && isValidId(feedId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(feedId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'url', 'feedType', 'category',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'url', 'feedType', 'category',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCustomFeed(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(feedId) &&
+                       isValidCustomFeed(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'url', 'feedType', 'category', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(feedId);
+    }
+
+    // Per-user custom radio and TV channels
+    match /users/{userId}/custom_channels/{channelId} {
+      allow get: if isOwner(userId) && isValidId(channelId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(channelId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'streamUrl', 'channelType', 'category',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'streamUrl', 'channelType', 'category',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCustomChannel(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(channelId) &&
+                       isValidCustomChannel(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'streamUrl', 'channelType', 'category', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(channelId);
+    }
+
+    // Per-user read article markers
+    match /users/{userId}/read_articles/{articleId} {
+      allow get: if isOwner(userId) && isValidId(articleId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(articleId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'articleUrl', 'sourceName', 'readDate', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'articleUrl', 'sourceName', 'readDate', 'createdAt'
+                       ]) &&
+                       isValidReadArticle(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(articleId) &&
+                       isValidReadArticle(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'readDate'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(articleId);
+    }
+  }
+}

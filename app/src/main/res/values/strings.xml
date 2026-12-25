@@ -1,0 +1,94 @@
+<resources>
+    <string name="app_name">Zapping</string>
+
+    <!-- Navigation -->
+    <string name="nav_radio">Radio</string>
+    <string name="nav_press">Prensa</string>
+    <string name="nav_tv">TV</string>
+    <string name="nav_weather">Tiempo</string>
+
+    <!-- Auth -->
+    <string name="auth_eyebrow">EDICIÓN SERENA</string>
+    <string name="auth_headline">Tu radio, tu prensa, TV y el tiempo en un solo lugar sin ruido.</string>
+    <string name="auth_subtitle">Escucha emisoras en directo incluso con la pantalla bloqueada, lee sin scroll infinito y guarda tus favoritos y fuentes en tu cuenta.</string>
+    <string name="auth_google_cta">Continuar con Google</string>
+    <string name="auth_error_generic">No se pudo completar el inicio de sesión. Inténtalo de nuevo.</string>
+    <string name="auth_sign_out">Cerrar sesión</string>
+
+    <!-- Radio -->
+    <string name="radio_title">Radio</string>
+    <string name="radio_subtitle">Emisión en directo continua</string>
+    <string name="radio_live_badge">EN DIRECTO</string>
+    <string name="radio_buffering">Conectando emisión…</string>
+    <string name="radio_background_note">Sigue sonando aunque bloquees el teléfono hasta que detengas o cierres la app.</string>
+    <string name="radio_add_channel">Añadir emisora</string>
+    <string name="radio_play">Reproducir</string>
+    <string name="radio_pause">Pausar</string>
+    <string name="radio_stop">Detener</string>
+    <string name="radio_empty_favorites">Aún no has marcado emisoras favoritas.</string>
+    <string name="radio_empty_custom">Añade tu propia URL de radio (.m3u8, .mp3 o Icecast).</string>
+    <string name="radio_notif_channel_name">Radio en directo</string>
+    <string name="radio_notif_channel_desc">Controles persistentes para escuchar la radio en segundo plano y en la pantalla de bloqueo.</string>
+
+    <!-- Press & YouTube & Email -->
+    <string name="press_title">Prensa</string>
+    <string name="press_digest_cta">Resumen diario IA</string>
+    <string name="press_add_feed">Añadir fuente</string>
+    <string name="press_refresh">Actualizar titulares</string>
+    <string name="press_all_caught_up_title">Todo al día</string>
+    <string name="press_all_caught_up_body">Has completado tu edición serena de hoy. Sin scroll infinito ni distracciones.</string>
+    <string name="press_show_more">Ver 5 titulares más</string>
+    <string name="press_mark_read">Marcar leído</string>
+    <string name="press_marked_read">Leído</string>
+    <string name="press_open_gmail">Gmail</string>
+    <string name="press_open_outlook">Outlook</string>
+    <string name="press_mail_hint">Accesos rápidos a tu correo</string>
+    <string name="press_empty_feed">No se encontraron titulares en este filtro.</string>
+
+    <!-- TV -->
+    <string name="tv_title">TV abierta</string>
+    <string name="tv_subtitle">Señales públicas en directo</string>
+    <string name="tv_add_channel">Añadir canal IPTV</string>
+    <string name="tv_fullscreen">Pantalla completa</string>
+    <string name="tv_exit_fullscreen">Salir de pantalla completa</string>
+    <string name="tv_mute">Silenciar</string>
+    <string name="tv_unmute">Activar sonido</string>
+    <string name="tv_retry">Reintentar</string>
+    <string name="tv_refresh_list">Actualizar TDT</string>
+    <string name="tv_select_prompt">Elige un canal para empezar a verlo en directo.</string>
+    <string name="tv_error_hint">Algunos canales pueden requerir IP española o estar temporalmente fuera de servicio.</string>
+
+    <!-- Weather -->
+    <string name="weather_title">Tiempo</string>
+    <string name="weather_search_hint">Buscar ciudad…</string>
+    <string name="weather_feels_like">Sensación</string>
+    <string name="weather_wind">Viento</string>
+    <string name="weather_humidity">Humedad</string>
+    <string name="weather_uv">Índice UV</string>
+    <string name="weather_hourly">Próximas horas</string>
+    <string name="weather_daily">Previsión 7 días</string>
+
+    <!-- Digest -->
+    <string name="digest_title">Resumen Diario IA</string>
+    <string name="digest_subtitle">Síntesis inteligente de tus fuentes reales</string>
+    <string name="digest_generate">Generar resumen</string>
+    <string name="digest_regenerate">Actualizar resumen</string>
+    <string name="digest_top_headlines">Claves del día</string>
+    <string name="digest_watch_listen">Para ver o escuchar</string>
+    <string name="digest_weather_alert">Aviso del tiempo</string>
+
+    <!-- Dialogs & Settings -->
+    <string name="settings_title">Ajustes y edición</string>
+    <string name="settings_local_privacy_short">Solo en este dispositivo · Sin cuenta</string>
+    <string name="settings_daily_limit">Tope diario de noticias</string>
+    <string name="settings_battery_title">Evitar cortes en segundo plano</string>
+    <string name="settings_battery_body">Si tu fabricante pausa la radio tras horas bloqueada, permite uso sin restricciones para Zapping.</string>
+    <string name="settings_battery_cta">Abrir ajustes</string>
+    <string name="settings_auto_title">Android Auto integrado</string>
+    <string name="settings_auto_body">Abre Zapping una vez y conecta el móvil al coche. Si la instalaste por APK fuera de Google Play, activa «Fuentes desconocidas» en Ajustes de desarrollador de Android Auto (pulsa 10 veces sobre «Versión»).</string>
+    <string name="settings_privacy_title">Privacidad local</string>
+    <string name="settings_privacy_body">No se requiere inicio de sesión ni se recopilan datos personales. Tus emisoras favoritas, ciudad, fuentes RSS y lecturas se guardan únicamente en tu dispositivo.</string>
+    <string name="dialog_cancel">Cancelar</string>
+    <string name="dialog_save">Guardar</string>
+    <string name="dialog_delete">Eliminar</string>
+</resources>

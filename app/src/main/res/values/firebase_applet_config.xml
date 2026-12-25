@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-pulsodia-74136bc0-a142-4826-8613-2116ca74b60a</string>
+    <string name="recaptcha_site_key" translatable="false">6Ldx_k4uAAAAADCxtTxq-Wlj4JP36HC-iCwvrfGd</string>
+</resources>

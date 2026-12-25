@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "User Preferences",
+      "description": "Per-user editorial settings including weather city, daily article limit, and favorite radio/TV channel IDs.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this settings document."
+        },
+        "cityName": {
+          "type": "string",
+          "description": "Selected weather city display name."
+        },
+        "cityRegion": {
+          "type": "string",
+          "description": "Optional administrative region or country name for the selected city."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude of selected weather city."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude of selected weather city."
+        },
+        "dailyLimit": {
+          "type": "integer",
+          "description": "Maximum number of press items shown in the bounded daily edition (5 to 50)."
+        },
+        "favoriteRadioIds": {
+          "type": "array",
+          "description": "List of favorited radio station IDs (max 50)."
+        },
+        "favoriteTvIds": {
+          "type": "array",
+          "description": "List of favorited TV channel IDs (max 50)."
+        },
+        "lastDigestDate": {
+          "type": "string",
+          "description": "ISO date string (YYYY-MM-DD) of the last AI daily summary viewed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were created; client writes FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were last updated; client writes FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "cityName",
+        "latitude",
+        "longitude",
+        "dailyLimit",
+        "favoriteRadioIds",
+        "favoriteTvIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomFeed": {
+      "title": "Custom RSS or YouTube Feed",
+      "description": "User-added newspaper RSS or YouTube channel Atom/RSS feed.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this feed."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the newspaper or YouTube channel."
+        },
+        "url": {
+          "type": "string",
+          "description": "Public HTTP/HTTPS URL of the RSS or Atom feed XML."
+        },
+        "feedType": {
+          "type": "string",
+          "enum": ["rss_news", "youtube_rss"],
+          "description": "Type of feed source."
+        },
+        "category": {
+          "type": "string",
+          "description": "Short category label for quick filtering."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation; client writes FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on last update; client writes FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "url",
+        "feedType",
+        "category",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomChannel": {
+      "title": "Custom Radio or TV Channel",
+      "description": "User-added live audio radio or IPTV video stream.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this channel."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the radio station or TV channel."
+        },
+        "streamUrl": {
+          "type": "string",
+          "description": "Public HTTP/HTTPS stream URL (.m3u8, .mp3, Icecast)."
+        },
+        "channelType": {
+          "type": "string",
+          "enum": ["radio", "tv"],
+          "description": "Channel media type."
+        },
+        "category": {
+          "type": "string",
+          "description": "Short category label (e.g., Informativos, Música, Generalista)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation; client writes FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on last update; client writes FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "streamUrl",
+        "channelType",
+        "category",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReadArticle": {
+      "title": "Read Article Marker",
+      "description": "Tracks articles marked as read to synchronize daily edition progress across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this read marker."
+        },
+        "articleUrl": {
+          "type": "string",
+          "description": "Canonical URL of the read article or video."
+        },
+        "sourceName": {
+          "type": "string",
+          "description": "Name of the source outlet or channel."
+        },
+        "readDate": {
+          "type": "string",
+          "description": "ISO date string (YYYY-MM-DD) when the item was marked read."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when marked read; client writes FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "articleUrl",
+        "sourceName",
+        "readDate",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Per-user settings document (prefId='settings')."
+    },
+    "/users/{userId}/custom_feeds/{feedId}": {
+      "schema": { "$ref": "#/entities/CustomFeed" },
+      "description": "Per-user added newspaper RSS and YouTube feeds."
+    },
+    "/users/{userId}/custom_channels/{channelId}": {
+      "schema": { "$ref": "#/entities/CustomChannel" },
+      "description": "Per-user added radio and IPTV TV channels."
+    },
+    "/users/{userId}/read_articles/{articleId}": {
+      "schema": { "$ref": "#/entities/ReadArticle" },
+      "description": "Per-user daily read markers keyed by deterministic article hash."
+    }
+  }
+}
