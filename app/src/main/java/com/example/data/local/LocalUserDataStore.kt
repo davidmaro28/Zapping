@@ -73,6 +73,7 @@ class LocalUserDataStore private constructor(context: Context) {
             favoriteFeedIds = favFeeds,
             hiddenDefaultFeedIds = hiddenDefaultFeeds,
             darkMode = prefs.getBoolean(KEY_DARK_MODE, false),
+            radioWarmPoolEnabled = prefs.getBoolean(KEY_RADIO_WARM_POOL, true),
             lastDigestDate = prefs.getString(KEY_LAST_DIGEST_DATE, "") ?: ""
         )
     }
@@ -192,6 +193,14 @@ class LocalUserDataStore private constructor(context: Context) {
             putBoolean(KEY_DARK_MODE, enabled)
         }
         _preferences.value = _preferences.value.copy(darkMode = enabled)
+    }
+
+    fun saveRadioWarmPoolEnabled(enabled: Boolean) {
+        prefs.edit {
+            putBoolean(KEY_INITIALIZED, true)
+            putBoolean(KEY_RADIO_WARM_POOL, enabled)
+        }
+        _preferences.value = _preferences.value.copy(radioWarmPoolEnabled = enabled)
     }
 
     fun toggleFavoriteRadio(stationId: String) {
@@ -382,6 +391,7 @@ class LocalUserDataStore private constructor(context: Context) {
         private const val KEY_FAV_FEEDS = "favorite_feed_ids"
         private const val KEY_HIDDEN_DEFAULT_FEEDS = "hidden_default_feed_ids"
         private const val KEY_DARK_MODE = "dark_mode"
+        private const val KEY_RADIO_WARM_POOL = "radio_warm_pool_enabled"
         private const val KEY_LAST_DIGEST_DATE = "last_digest_date"
         private const val KEY_CUSTOM_FEEDS = "custom_feeds"
         private const val KEY_CUSTOM_CHANNELS = "custom_channels"

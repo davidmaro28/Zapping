@@ -1,20 +1,32 @@
 package com.example
 
+import android.app.PictureInPictureParams
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
+import android.util.Rational
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.auth.configureAppCheck
 import com.example.data.local.LocalUserDataStore
+import com.example.media.TvPlaybackHolder
 import com.example.ui.screens.MainShellScreen
 import com.example.ui.theme.PulsoDiarioTheme
 
 class MainActivity : ComponentActivity() {
+
+    private var isInPipMode by mutableStateOf(false)
+    private var wasInPipBeforeStop = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -27,17 +39,90 @@ class MainActivity : ComponentActivity() {
         val localStore = LocalUserDataStore.getInstance(this)
         setContent {
             val prefs by localStore.preferences.collectAsStateWithLifecycle()
+            val tvState by TvPlaybackHolder.state.collectAsStateWithLifecycle()
             val isDark = prefs.darkMode
             val view = LocalView.current
+
             SideEffect {
                 WindowCompat.getInsetsController(window, view).apply {
                     isAppearanceLightStatusBars = !isDark
                     isAppearanceLightNavigationBars = !isDark
                 }
             }
+
+            // Keep Android 12+ auto-enter PiP synchronized with active TV playback.
+            LaunchedEffect(tvState.hasActiveSession, tvState.errorMessage) {
+                updatePipParams(shouldAutoEnter = tvState.hasActiveSession && tvState.errorMessage == null)
+            }
+
             PulsoDiarioTheme(darkTheme = isDark) {
-                MainShellScreen()
+                MainShellScreen(isInPipMode = isInPipMode)
             }
         }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        val tvState = TvPlaybackHolder.state.value
+        val shouldEnterPip = tvState.hasActiveSession && tvState.errorMessage == null
+        if (shouldEnterPip && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            try {
+                enterPictureInPictureMode(buildPipParams(autoEnter = false))
+            } catch (_: IllegalStateException) {
+                // Device may temporarily disallow PiP transitions (e.g. locked screen).
+            }
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(
+        isInPictureInPictureMode: Boolean,
+        newConfig: Configuration
+    ) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (isInPictureInPictureMode) {
+            wasInPipBeforeStop = true
+        }
+        isInPipMode = isInPictureInPictureMode
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // If user dismissed the PiP window (X button), stop TV playback completely.
+        if (wasInPipBeforeStop && !isInPipMode && !isChangingConfigurations) {
+            wasInPipBeforeStop = false
+            TvPlaybackHolder.stopAndClose()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        wasInPipBeforeStop = false
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) {
+            TvPlaybackHolder.release()
+        }
+        super.onDestroy()
+    }
+
+    private fun updatePipParams(shouldAutoEnter: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                setPictureInPictureParams(buildPipParams(autoEnter = shouldAutoEnter))
+            } catch (_: IllegalStateException) {
+                // Safe no-op if activity does not support PiP on this device.
+            }
+        }
+    }
+
+    private fun buildPipParams(autoEnter: Boolean): PictureInPictureParams {
+        val builder = PictureInPictureParams.Builder()
+            .setAspectRatio(Rational(16, 9))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setAutoEnterEnabled(autoEnter)
+            builder.setSeamlessResizeEnabled(true)
+        }
+        return builder.build()
     }
 }

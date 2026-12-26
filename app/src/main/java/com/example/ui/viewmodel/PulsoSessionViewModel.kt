@@ -119,6 +119,19 @@ class PulsoSessionViewModel(
         localStore.saveDarkMode(enabled)
     }
 
+    fun saveRadioWarmPoolEnabled(enabled: Boolean) {
+        localStore.saveRadioWarmPoolEnabled(enabled)
+        _userMessage.value = if (enabled) {
+            "Cambio rápido activado (mantiene hasta 4 emisoras en silencio)."
+        } else {
+            "Cambio rápido desactivado (ahorro máximo de datos y batería)."
+        }
+    }
+
+    fun notifyWebSessionsCleared() {
+        _userMessage.value = "Sesiones locales de TV web borradas del dispositivo."
+    }
+
     fun toggleFavoriteRadio(stationId: String) {
         localStore.toggleFavoriteRadio(stationId)
     }

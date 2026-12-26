@@ -316,6 +316,54 @@ private fun buildBrandReplica(
             bgStart = Color(0xFF003B71), bgEnd = Color(0xFF0288D1),
             contentColor = Color.White, label = "en", fontSizeSp = 16f
         )
+        "web_antena_3" -> BrandReplicaStyle(
+            bgStart = Color(0xFFE65100), bgEnd = Color(0xFFFF8F00),
+            contentColor = Color.White, label = "A3", fontSizeSp = 16f
+        )
+        "web_lasexta" -> BrandReplicaStyle(
+            bgStart = Color(0xFF1B5E20), bgEnd = Color(0xFF43A047),
+            contentColor = Color.White, label = "6", fontSizeSp = 22f
+        )
+        "web_neox" -> BrandReplicaStyle(
+            bgStart = Color(0xFFF9A825), bgEnd = Color(0xFFFFD54F),
+            contentColor = Color(0xFF1A1A1A), label = "NEOX", fontSizeSp = 11f
+        )
+        "web_nova" -> BrandReplicaStyle(
+            bgStart = Color(0xFFAD1457), bgEnd = Color(0xFFEC407A),
+            contentColor = Color.White, label = "NOVA", fontSizeSp = 11f
+        )
+        "web_mega" -> BrandReplicaStyle(
+            bgStart = Color(0xFF14181D), bgEnd = Color(0xFF37474F),
+            contentColor = Color(0xFFFFB300), label = "MEGA", fontSizeSp = 10.5f
+        )
+        "web_atreseries" -> BrandReplicaStyle(
+            bgStart = Color(0xFF1565C0), bgEnd = Color(0xFF42A5F5),
+            contentColor = Color.White, label = "A3S", fontSizeSp = 13f
+        )
+        "web_telecinco" -> BrandReplicaStyle(
+            bgStart = Color(0xFF0277BD), bgEnd = Color(0xFF00A8FF),
+            contentColor = Color.White, label = "5", fontSizeSp = 22f, isCircleInner = true
+        )
+        "web_cuatro" -> BrandReplicaStyle(
+            bgStart = Color(0xFFB71C1C), bgEnd = Color(0xFFE53935),
+            contentColor = Color.White, label = "4", fontSizeSp = 22f, isCircleInner = true
+        )
+        "web_boing" -> BrandReplicaStyle(
+            bgStart = Color(0xFF1976D2), bgEnd = Color(0xFF42A5F5),
+            contentColor = Color(0xFFFFEB3B), label = "BOIN", fontSizeSp = 11f
+        )
+        "web_dmax" -> BrandReplicaStyle(
+            bgStart = Color(0xFF1B5E20), bgEnd = Color(0xFF2E7D32),
+            contentColor = Color.White, label = "DMAX", fontSizeSp = 10.5f
+        )
+        "web_dkiss" -> BrandReplicaStyle(
+            bgStart = Color(0xFFC2185B), bgEnd = Color(0xFFF06292),
+            contentColor = Color.White, label = "DKIS", fontSizeSp = 10.5f
+        )
+        "web_ten" -> BrandReplicaStyle(
+            bgStart = Color(0xFF00695C), bgEnd = Color(0xFF26A69A),
+            contentColor = Color.White, label = "TEN", fontSizeSp = 13f
+        )
 
         else -> {
             val base = Color(accentColorHex)

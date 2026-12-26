@@ -2,6 +2,7 @@ package com.example.media
 
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -11,6 +12,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import com.example.data.model.MediaChannel
 import com.google.common.util.concurrent.ListenableFuture
@@ -37,6 +39,7 @@ object PlaybackControllerHolder {
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
+    private var appContextRef: Context? = null
     private var currentStation: MediaChannel? = null
     private var pendingStation: MediaChannel? = null
 
@@ -70,6 +73,7 @@ object PlaybackControllerHolder {
     fun connect(context: Context) {
         if (controller != null || controllerFuture != null) return
         val appContext = context.applicationContext
+        appContextRef = appContext
         val token = SessionToken(appContext, ComponentName(appContext, RadioPlaybackService::class.java))
         val future = MediaController.Builder(appContext, token).buildAsync()
         controllerFuture = future
@@ -114,29 +118,13 @@ object PlaybackControllerHolder {
     }
 
     private fun startMediaItem(c: MediaController, station: MediaChannel) {
-        val metadataBuilder = MediaMetadata.Builder()
-            .setTitle(station.name)
-            .setArtist(station.subtitle)
-            .setStation(station.name)
-        station.logoUrl?.takeIf { it.startsWith("http", ignoreCase = true) }?.let { url ->
-            metadataBuilder.setArtworkUri(url.toUri())
+        val args = Bundle().apply {
+            putString(RadioPlaybackService.EXTRA_CHANNEL_ID, station.id)
         }
-        val metadata = metadataBuilder.build()
-
-        val mediaItemBuilder = MediaItem.Builder()
-            .setMediaId(station.id)
-            .setUri(station.streamUrl.toUri())
-            .setMediaMetadata(metadata)
-
-        if (station.streamUrl.contains(".m3u8", ignoreCase = true)) {
-            mediaItemBuilder.setMimeType(MimeTypes.APPLICATION_M3U8)
-        }
-
-        val mediaItem = mediaItemBuilder.build()
-
-        c.setMediaItem(mediaItem)
-        c.prepare()
-        c.play()
+        val future = c.sendCustomCommand(
+            SessionCommand(RadioPlaybackService.CMD_PLAY_STATION, Bundle.EMPTY),
+            args
+        )
         _state.value = RadioPlaybackState(
             activeStationId = station.id,
             stationName = station.name,
@@ -149,6 +137,12 @@ object PlaybackControllerHolder {
             hasActiveSession = true,
             errorMessage = null
         )
+        val mainExecutor = appContextRef?.let { ContextCompat.getMainExecutor(it) }
+        if (mainExecutor != null) {
+            future.addListener({ syncState() }, mainExecutor)
+        } else {
+            future.addListener({ syncState() }, { runnable -> runnable.run() })
+        }
     }
 
     fun togglePlayPause() {
@@ -166,15 +160,23 @@ object PlaybackControllerHolder {
 
     fun pauseForTv() {
         controller?.let { c ->
+            c.sendCustomCommand(
+                SessionCommand(RadioPlaybackService.CMD_RELEASE_WARM_POOL, Bundle.EMPTY),
+                Bundle.EMPTY
+            )
             if (c.isPlaying) {
                 c.pause()
-                syncState()
             }
+            syncState()
         }
     }
 
     fun stop() {
         controller?.let { c ->
+            c.sendCustomCommand(
+                SessionCommand(RadioPlaybackService.CMD_RELEASE_WARM_POOL, Bundle.EMPTY),
+                Bundle.EMPTY
+            )
             c.stop()
             c.clearMediaItems()
         }

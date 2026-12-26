@@ -66,6 +66,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -956,10 +957,13 @@ private fun SourceManageRow(
 fun SettingsSheet(
     context: Context,
     darkMode: Boolean,
+    radioWarmPoolEnabled: Boolean,
     dailyLimit: Int,
     activeSourcesCount: Int,
     favoriteSourcesCount: Int,
     onSelectDarkMode: (Boolean) -> Unit,
+    onToggleRadioWarmPool: (Boolean) -> Unit,
+    onClearWebTvSessions: () -> Unit,
     onSelectDailyLimit: (Int) -> Unit,
     onOpenManageSources: () -> Unit,
     onDismiss: () -> Unit
@@ -1045,6 +1049,77 @@ fun SettingsSheet(
                         onClick = { onSelectDailyLimit(limit) },
                         label = { Text("$limit") }
                     )
+                }
+            }
+
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.padding(14.dp)
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 10.dp)
+                    ) {
+                        Text(
+                            text = "Cambio rápido de radio",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        Text(
+                            text = "Mantiene hasta 4 emisoras (favoritas y recientes) en silencio para evitar repetir el anuncio inicial al cambiar. Desactívalo para ahorrar datos.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = radioWarmPoolEnabled,
+                        onCheckedChange = onToggleRadioWarmPool,
+                        modifier = Modifier.testTag("settings_radio_warm_pool_switch")
+                    )
+                }
+            }
+
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.padding(14.dp)
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
+                    ) {
+                        Text(
+                            text = "Sesiones TV web locales",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        Text(
+                            text = "Atresplayer, Mediaset Infinity y otras webs oficiales guardan tu sesión solo en este móvil.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(
+                        onClick = onClearWebTvSessions,
+                        modifier = Modifier.testTag("settings_clear_web_sessions")
+                    ) {
+                        Text("Borrar")
+                    }
                 }
             }
 

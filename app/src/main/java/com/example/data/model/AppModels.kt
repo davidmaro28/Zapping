@@ -13,6 +13,7 @@ data class UserPreferences(
     val favoriteFeedIds: List<String> = emptyList(),
     val hiddenDefaultFeedIds: Set<String> = emptySet(),
     val darkMode: Boolean = false,
+    val radioWarmPoolEnabled: Boolean = true,
     val lastDigestDate: String = ""
 )
 
@@ -53,7 +54,9 @@ data class MediaChannel(
     val accentColorHex: Long,
     val badgeShort: String,
     val logoUrl: String? = null,
-    val customDocId: String? = null
+    val customDocId: String? = null,
+    val isWebChannel: Boolean = false,
+    val webPlatformLabel: String? = null
 )
 
 enum class FeedSourceKind {
