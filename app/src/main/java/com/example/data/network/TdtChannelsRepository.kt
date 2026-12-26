@@ -31,12 +31,17 @@ class TdtChannelsRepository(
             val checked = coroutineScope {
                 verifiedCatalog.map { channel ->
                     async {
-                        channel to isPlaylistReachable(channel.streamUrl)
+                        if (channel.isWebChannel) {
+                            channel to true
+                        } else {
+                            channel to isPlaylistReachable(channel.streamUrl)
+                        }
                     }
                 }.awaitAll()
             }
             val reachable = checked.filter { it.second }.map { it.first }
-            if (reachable.isNotEmpty()) reachable else verifiedCatalog
+            val hasOpenAir = reachable.any { !it.isWebChannel }
+            if (hasOpenAir) reachable else verifiedCatalog
         } catch (e: Exception) {
             Log.w("TdtChannelsRepo", "Returning verified TV catalog: ${e.message}")
             verifiedCatalog

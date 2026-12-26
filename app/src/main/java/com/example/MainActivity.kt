@@ -1,6 +1,7 @@
 package com.example
 
 import android.app.PictureInPictureParams
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -15,9 +16,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.auth.configureAppCheck
 import com.example.data.local.LocalUserDataStore
+import com.example.media.PlaybackControllerHolder
+import com.example.media.RadioPlaybackService
 import com.example.media.TvPlaybackHolder
 import com.example.ui.screens.MainShellScreen
 import com.example.ui.theme.PulsoDiarioTheme
@@ -81,22 +85,40 @@ class MainActivity : ComponentActivity() {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         if (isInPictureInPictureMode) {
             wasInPipBeforeStop = true
+            isInPipMode = true
+        } else {
+            isInPipMode = false
+            // Handle devices that dispatch onStop() before onPictureInPictureModeChanged(false) on PiP close.
+            if (wasInPipBeforeStop &&
+                !isChangingConfigurations &&
+                lifecycle.currentState == Lifecycle.State.CREATED
+            ) {
+                closeAppAfterPipDismiss()
+            }
         }
-        isInPipMode = isInPictureInPictureMode
     }
 
     override fun onStop() {
         super.onStop()
-        // If user dismissed the PiP window (X button), stop TV playback completely.
+        // If user dismissed the PiP window (X button / swipe away) after leaving the app, close the app completely.
         if (wasInPipBeforeStop && !isInPipMode && !isChangingConfigurations) {
-            wasInPipBeforeStop = false
-            TvPlaybackHolder.stopAndClose()
+            closeAppAfterPipDismiss()
         }
     }
 
     override fun onResume() {
         super.onResume()
         wasInPipBeforeStop = false
+    }
+
+    private fun closeAppAfterPipDismiss() {
+        wasInPipBeforeStop = false
+        TvPlaybackHolder.stopAndClose()
+        PlaybackControllerHolder.stop()
+        runCatching { stopService(Intent(this, RadioPlaybackService::class.java)) }
+        if (!isFinishing && !isDestroyed) {
+            finishAndRemoveTask()
+        }
     }
 
     override fun onDestroy() {

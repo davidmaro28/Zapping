@@ -294,7 +294,7 @@ fun TvScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Canales en abierto",
+                        text = "Canales de TV",
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
