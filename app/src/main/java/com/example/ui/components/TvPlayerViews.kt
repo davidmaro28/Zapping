@@ -50,6 +50,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.example.R
 import com.example.media.TvPlaybackState
+import com.example.media.WebTvState
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -221,6 +222,58 @@ fun FloatingTvMiniPopup(
     modifier: Modifier = Modifier
 ) {
     val channel = tvState.activeChannel ?: return
+    FloatingMiniPopupFrame(
+        channelName = channel.name,
+        isBuffering = tvState.isBuffering && tvState.errorMessage == null,
+        onTapReturnToTv = onTapReturnToTv,
+        onExpandFullscreen = onExpandFullscreen,
+        onClose = onClose,
+        modifier = modifier
+    ) {
+        TvVideoSurface(
+            exoPlayer = exoPlayer,
+            showController = false,
+            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+@Composable
+fun FloatingWebTvMiniPopup(
+    webTvState: WebTvState,
+    onTapReturnToTv: () -> Unit,
+    onExpandFullscreen: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val channel = webTvState.activeChannel ?: return
+    FloatingMiniPopupFrame(
+        channelName = channel.name,
+        isBuffering = webTvState.isLoading,
+        onTapReturnToTv = onTapReturnToTv,
+        onExpandFullscreen = onExpandFullscreen,
+        onClose = onClose,
+        modifier = modifier
+    ) {
+        WebTvSurface(
+            webTvState = webTvState,
+            forceVideoFocus = true,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+@Composable
+private fun FloatingMiniPopupFrame(
+    channelName: String,
+    isBuffering: Boolean,
+    onTapReturnToTv: () -> Unit,
+    onExpandFullscreen: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = Color.Black,
@@ -233,14 +286,9 @@ fun FloatingTvMiniPopup(
             .testTag("tv_mini_popup")
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            TvVideoSurface(
-                exoPlayer = exoPlayer,
-                showController = false,
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM,
-                modifier = Modifier.fillMaxSize()
-            )
+            content()
 
-            if (tvState.isBuffering && tvState.errorMessage == null) {
+            if (isBuffering) {
                 CircularProgressIndicator(
                     color = Color.White,
                     strokeWidth = 2.dp,
@@ -250,7 +298,7 @@ fun FloatingTvMiniPopup(
                 )
             }
 
-            // Subtle top & bottom scrims for legible controls
+            // Subtle bottom scrim for channel label
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -263,7 +311,7 @@ fun FloatingTvMiniPopup(
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
                 Text(
-                    text = channel.name,
+                    text = channelName,
                     color = Color.White,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,

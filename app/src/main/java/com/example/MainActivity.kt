@@ -23,6 +23,7 @@ import com.example.data.local.LocalUserDataStore
 import com.example.media.PlaybackControllerHolder
 import com.example.media.RadioPlaybackService
 import com.example.media.TvPlaybackHolder
+import com.example.media.WebTvPlayerHolder
 import com.example.ui.screens.MainShellScreen
 import com.example.ui.theme.PulsoDiarioTheme
 
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val prefs by localStore.preferences.collectAsStateWithLifecycle()
             val tvState by TvPlaybackHolder.state.collectAsStateWithLifecycle()
+            val webTvState by WebTvPlayerHolder.state.collectAsStateWithLifecycle()
             val isDark = prefs.darkMode
             val view = LocalView.current
 
@@ -54,9 +56,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Keep Android 12+ auto-enter PiP synchronized with active TV playback.
-            LaunchedEffect(tvState.hasActiveSession, tvState.errorMessage) {
-                updatePipParams(shouldAutoEnter = tvState.hasActiveSession && tvState.errorMessage == null)
+            // Keep Android 12+ auto-enter PiP synchronized with active HLS or Web TV playback.
+            val shouldAutoEnterPip = (tvState.hasActiveSession && tvState.errorMessage == null) ||
+                webTvState.hasActiveSession
+            LaunchedEffect(shouldAutoEnterPip) {
+                updatePipParams(shouldAutoEnter = shouldAutoEnterPip)
             }
 
             PulsoDiarioTheme(darkTheme = isDark) {
@@ -68,7 +72,9 @@ class MainActivity : ComponentActivity() {
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         val tvState = TvPlaybackHolder.state.value
-        val shouldEnterPip = tvState.hasActiveSession && tvState.errorMessage == null
+        val webTvState = WebTvPlayerHolder.state.value
+        val shouldEnterPip = (tvState.hasActiveSession && tvState.errorMessage == null) ||
+            webTvState.hasActiveSession
         if (shouldEnterPip && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             try {
                 enterPictureInPictureMode(buildPipParams(autoEnter = false))
@@ -114,6 +120,7 @@ class MainActivity : ComponentActivity() {
     private fun closeAppAfterPipDismiss() {
         wasInPipBeforeStop = false
         TvPlaybackHolder.stopAndClose()
+        WebTvPlayerHolder.stopAndClose(this)
         PlaybackControllerHolder.stop()
         runCatching { stopService(Intent(this, RadioPlaybackService::class.java)) }
         if (!isFinishing && !isDestroyed) {
@@ -124,6 +131,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         if (isFinishing) {
             TvPlaybackHolder.release()
+            WebTvPlayerHolder.release(this)
         }
         super.onDestroy()
     }

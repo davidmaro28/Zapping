@@ -88,16 +88,19 @@ import com.example.data.model.PressUiState
 import com.example.data.model.WeatherUiState
 import com.example.media.PlaybackControllerHolder
 import com.example.media.TvPlaybackHolder
+import com.example.media.WebTvPlayerHolder
 import com.example.ui.components.AddCustomChannelDialog
 import com.example.ui.components.AddCustomSourceDialog
 import com.example.ui.components.DailyDigestSheet
 import com.example.ui.components.FloatingTvMiniPopup
+import com.example.ui.components.FloatingWebTvMiniPopup
 import com.example.ui.components.ManageSourcesSheet
 import com.example.ui.components.PersistentMiniPlayer
 import com.example.ui.components.SettingsSheet
 import com.example.ui.components.TvFullscreenPlayer
 import com.example.ui.components.TvVideoSurface
-import com.example.ui.components.WebTvPlayerOverlay
+import com.example.ui.components.WebTvFullscreenPlayer
+import com.example.ui.components.WebTvSurface
 import com.example.ui.viewmodel.DigestViewModel
 import com.example.ui.viewmodel.PressViewModel
 import com.example.ui.viewmodel.PulsoSessionViewModel
@@ -155,6 +158,10 @@ fun MainShellScreen(
     val digestState by digestVm.uiState.collectAsStateWithLifecycle()
     val radioPlayback by PlaybackControllerHolder.state.collectAsStateWithLifecycle()
     val tvState by TvPlaybackHolder.state.collectAsStateWithLifecycle()
+    val webTvState by WebTvPlayerHolder.state.collectAsStateWithLifecycle()
+
+    val hasAnyTvSession = tvState.hasActiveSession || webTvState.hasActiveSession
+    val isWebTvActive = webTvState.hasActiveSession
 
     var currentTab by remember { mutableStateOf(PulsoTab.RADIO) }
     var showAddFeedDialog by remember { mutableStateOf(false) }
@@ -164,7 +171,6 @@ fun MainShellScreen(
     var showSettingsSheet by remember { mutableStateOf(false) }
     var hasAutoPlayedRadio by remember { mutableStateOf(false) }
     var userStoppedRadio by remember { mutableStateOf(false) }
-    var activeWebChannel by remember { mutableStateOf<MediaChannel?>(null) }
     // Prevents auto-re-entering landscape fullscreen right after user tapped exit while holding sideways.
     var landscapeFullscreenDismissed by remember { mutableStateOf(false) }
 
@@ -174,9 +180,11 @@ fun MainShellScreen(
         }
     }
 
+    val isAnyFullscreenRequested = tvState.isFullscreenRequested || webTvState.isFullscreenRequested
+
     // Drive orientation when user explicitly requests/exits fullscreen via button.
-    LaunchedEffect(tvState.isFullscreenRequested) {
-        activity?.requestedOrientation = if (tvState.isFullscreenRequested) {
+    LaunchedEffect(isAnyFullscreenRequested) {
+        activity?.requestedOrientation = if (isAnyFullscreenRequested) {
             ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         } else {
             ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -184,9 +192,8 @@ fun MainShellScreen(
     }
 
     val isTvFullscreen = !isInPipMode &&
-        activeWebChannel == null &&
-        tvState.hasActiveSession &&
-        (tvState.isFullscreenRequested || (isLandscape && currentTab == PulsoTab.TV && !landscapeFullscreenDismissed))
+        hasAnyTvSession &&
+        (isAnyFullscreenRequested || (isLandscape && currentTab == PulsoTab.TV && !landscapeFullscreenDismissed))
 
     // Hide system bars during immersive fullscreen TV playback and restore them afterward.
     DisposableEffect(isTvFullscreen, view, activity) {
@@ -212,39 +219,62 @@ fun MainShellScreen(
     fun exitTvFullscreen() {
         landscapeFullscreenDismissed = true
         TvPlaybackHolder.setFullscreenRequested(false)
+        WebTvPlayerHolder.setFullscreenRequested(false)
         activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }
 
     // Native Android Picture-in-Picture mode (leaving the app while TV plays): video only.
-    if (isInPipMode && tvState.hasActiveSession) {
-        val exo = remember(context) { TvPlaybackHolder.ensurePlayer(context) }
+    if (isInPipMode && hasAnyTvSession) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black)
         ) {
-            TvVideoSurface(
-                exoPlayer = exo,
-                showController = false,
-                modifier = Modifier.fillMaxSize()
-            )
+            if (isWebTvActive) {
+                WebTvSurface(
+                    webTvState = webTvState,
+                    forceVideoFocus = true,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                val exo = remember(context) { TvPlaybackHolder.ensurePlayer(context) }
+                TvVideoSurface(
+                    exoPlayer = exo,
+                    showController = false,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
         return
     }
 
     // True edge-to-edge fullscreen TV mode (expand button or landscape rotation): zero bars/lists.
     if (isTvFullscreen) {
-        val exo = remember(context) { TvPlaybackHolder.ensurePlayer(context) }
         BackHandler(enabled = true) {
-            exitTvFullscreen()
+            if (isWebTvActive && webTvState.customFullscreenView != null) {
+                WebTvPlayerHolder.goBackInWebView()
+            } else {
+                exitTvFullscreen()
+            }
         }
-        TvFullscreenPlayer(
-            exoPlayer = exo,
-            tvState = tvState,
-            onToggleMute = { TvPlaybackHolder.toggleMute() },
-            onRetry = { TvPlaybackHolder.retry(context) },
-            onExitFullscreen = { exitTvFullscreen() }
-        )
+        if (isWebTvActive) {
+            WebTvFullscreenPlayer(
+                webTvState = webTvState,
+                onToggleMute = { WebTvPlayerHolder.toggleMute() },
+                onToggleVideoFocus = { WebTvPlayerHolder.toggleVideoFocus() },
+                onReload = { WebTvPlayerHolder.reload() },
+                onExitFullscreen = { exitTvFullscreen() }
+            )
+        } else {
+            val exo = remember(context) { TvPlaybackHolder.ensurePlayer(context) }
+            TvFullscreenPlayer(
+                exoPlayer = exo,
+                tvState = tvState,
+                onToggleMute = { TvPlaybackHolder.toggleMute() },
+                onRetry = { TvPlaybackHolder.retry(context) },
+                onExitFullscreen = { exitTvFullscreen() }
+            )
+        }
         return
     }
 
@@ -309,14 +339,13 @@ fun MainShellScreen(
         }
     }
 
-    LaunchedEffect(currentTab, radioStations, prefs.favoriteRadioIds, tvState.hasActiveSession) {
+    LaunchedEffect(currentTab, radioStations, prefs.favoriteRadioIds, hasAnyTvSession) {
         if (
             currentTab == PulsoTab.RADIO &&
             !hasAutoPlayedRadio &&
             !userStoppedRadio &&
-            activeWebChannel == null &&
             !radioPlayback.hasActiveSession &&
-            !tvState.hasActiveSession &&
+            !hasAnyTvSession &&
             radioStations.isNotEmpty()
         ) {
             val byId = radioStations.associateBy { it.id }
@@ -411,7 +440,7 @@ fun MainShellScreen(
             Column(modifier = Modifier.fillMaxWidth()) {
                 PersistentMiniPlayer(
                     state = radioPlayback,
-                    visible = currentTab != PulsoTab.RADIO && !tvState.hasActiveSession,
+                    visible = currentTab != PulsoTab.RADIO && !hasAnyTvSession,
                     onTogglePlayPause = {
                         userStoppedRadio = radioPlayback.isPlaying
                         PlaybackControllerHolder.togglePlayPause()
@@ -464,8 +493,8 @@ fun MainShellScreen(
                         playbackState = radioPlayback,
                         onPlayStation = { station ->
                             userStoppedRadio = false
-                            activeWebChannel = null
                             TvPlaybackHolder.stopAndClose()
+                            WebTvPlayerHolder.stopAndClose(context)
                             ensureNotificationPermissionAndPlay {
                                 PlaybackControllerHolder.playStation(context, station)
                             }
@@ -473,8 +502,8 @@ fun MainShellScreen(
                         onTogglePlayPause = {
                             userStoppedRadio = radioPlayback.isPlaying
                             if (!radioPlayback.isPlaying) {
-                                activeWebChannel = null
                                 TvPlaybackHolder.stopAndClose()
+                                WebTvPlayerHolder.stopAndClose(context)
                             }
                             PlaybackControllerHolder.togglePlayPause()
                         },
@@ -514,24 +543,35 @@ fun MainShellScreen(
                         channels = tvChannels,
                         favoriteIds = prefs.favoriteTvIds,
                         tvState = tvState,
+                        webTvState = webTvState,
                         isTabActive = currentTab == PulsoTab.TV,
                         isLoadingList = isLoadingTdt,
                         onSelectChannel = { channel ->
                             if (channel.isWebChannel) {
                                 userStoppedRadio = true
-                                TvPlaybackHolder.stopAndClose()
-                                PlaybackControllerHolder.pauseForTv()
-                                activeWebChannel = channel
+                                ensureNotificationPermissionAndPlay {
+                                    WebTvPlayerHolder.playChannel(context, channel)
+                                }
                             } else {
-                                activeWebChannel = null
+                                WebTvPlayerHolder.stopAndClose(context)
                                 TvPlaybackHolder.playChannel(context, channel)
                             }
                         },
                         onRetry = { TvPlaybackHolder.retry(context) },
-                        onToggleMute = { TvPlaybackHolder.toggleMute() },
+                        onToggleMute = {
+                            if (isWebTvActive) WebTvPlayerHolder.toggleMute()
+                            else TvPlaybackHolder.toggleMute()
+                        },
                         onEnterFullscreen = {
                             landscapeFullscreenDismissed = false
-                            TvPlaybackHolder.setFullscreenRequested(true)
+                            if (isWebTvActive) WebTvPlayerHolder.setFullscreenRequested(true)
+                            else TvPlaybackHolder.setFullscreenRequested(true)
+                        },
+                        onWebToggleVideoFocus = { WebTvPlayerHolder.toggleVideoFocus() },
+                        onWebReload = { WebTvPlayerHolder.reload() },
+                        onWebClearSession = {
+                            WebTvPlayerHolder.clearAllSessions(context)
+                            sessionVm.notifyWebSessionsCleared()
                         },
                         onRefreshList = { sessionVm.refreshTdtChannels() },
                         onToggleFavorite = { sessionVm.toggleFavoriteTv(it) },
@@ -561,23 +601,39 @@ fun MainShellScreen(
                 }
             }
 
-            // Bottom-right floating mini-TV popup when navigating away from the TV tab
-            if (currentTab != PulsoTab.TV && tvState.hasActiveSession && activeWebChannel == null) {
-                val exo = remember(context) { TvPlaybackHolder.ensurePlayer(context) }
-                FloatingTvMiniPopup(
-                    exoPlayer = exo,
-                    tvState = tvState,
-                    onTapReturnToTv = { currentTab = PulsoTab.TV },
-                    onExpandFullscreen = {
-                        currentTab = PulsoTab.TV
-                        landscapeFullscreenDismissed = false
-                        TvPlaybackHolder.setFullscreenRequested(true)
-                    },
-                    onClose = { TvPlaybackHolder.stopAndClose() },
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(end = 12.dp, bottom = 12.dp)
-                )
+            // Bottom-right floating mini-TV popup when navigating away from the TV tab (HLS or Web TV)
+            if (currentTab != PulsoTab.TV && hasAnyTvSession) {
+                if (isWebTvActive) {
+                    FloatingWebTvMiniPopup(
+                        webTvState = webTvState,
+                        onTapReturnToTv = { currentTab = PulsoTab.TV },
+                        onExpandFullscreen = {
+                            currentTab = PulsoTab.TV
+                            landscapeFullscreenDismissed = false
+                            WebTvPlayerHolder.setFullscreenRequested(true)
+                        },
+                        onClose = { WebTvPlayerHolder.stopAndClose(context) },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 12.dp, bottom = 12.dp)
+                    )
+                } else {
+                    val exo = remember(context) { TvPlaybackHolder.ensurePlayer(context) }
+                    FloatingTvMiniPopup(
+                        exoPlayer = exo,
+                        tvState = tvState,
+                        onTapReturnToTv = { currentTab = PulsoTab.TV },
+                        onExpandFullscreen = {
+                            currentTab = PulsoTab.TV
+                            landscapeFullscreenDismissed = false
+                            TvPlaybackHolder.setFullscreenRequested(true)
+                        },
+                        onClose = { TvPlaybackHolder.stopAndClose() },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 12.dp, bottom = 12.dp)
+                    )
+                }
             }
         }
     }
@@ -637,8 +693,7 @@ fun MainShellScreen(
             onSelectDarkMode = { sessionVm.saveDarkMode(it) },
             onToggleRadioWarmPool = { sessionVm.saveRadioWarmPoolEnabled(it) },
             onClearWebTvSessions = {
-                CookieManager.getInstance().removeAllCookies(null)
-                CookieManager.getInstance().flush()
+                WebTvPlayerHolder.clearAllSessions(context)
                 sessionVm.notifyWebSessionsCleared()
             },
             onSelectDailyLimit = { sessionVm.saveDailyLimit(it) },
@@ -647,14 +702,6 @@ fun MainShellScreen(
                 showManageSourcesSheet = true
             },
             onDismiss = { showSettingsSheet = false }
-        )
-    }
-
-    activeWebChannel?.let { webChannel ->
-        WebTvPlayerOverlay(
-            channel = webChannel,
-            onClose = { activeWebChannel = null },
-            onSessionCleared = { sessionVm.notifyWebSessionsCleared() }
         )
     }
 }

@@ -55,13 +55,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import androidx.compose.material.icons.outlined.AspectRatio
+import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.OpenInBrowser
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.TextButton
+import androidx.core.net.toUri
 import com.example.R
 import com.example.data.model.MediaChannel
 import com.example.media.TvPlaybackHolder
 import com.example.media.TvPlaybackState
+import com.example.media.WebTvState
 import com.example.ui.components.ChannelLogoBadge
 import com.example.ui.components.LivePulseBadge
 import com.example.ui.components.TvVideoSurface
+import com.example.ui.components.WebTvSurface
 import java.text.Collator
 import java.util.Locale
 
@@ -70,12 +81,16 @@ fun TvScreen(
     channels: List<MediaChannel>,
     favoriteIds: List<String>,
     tvState: TvPlaybackState,
+    webTvState: WebTvState,
     isTabActive: Boolean,
     isLoadingList: Boolean,
     onSelectChannel: (MediaChannel) -> Unit,
     onRetry: () -> Unit,
     onToggleMute: () -> Unit,
     onEnterFullscreen: () -> Unit,
+    onWebToggleVideoFocus: () -> Unit,
+    onWebReload: () -> Unit,
+    onWebClearSession: () -> Unit,
     onRefreshList: () -> Unit,
     onToggleFavorite: (String) -> Unit,
     onReorderFavorites: (List<String>) -> Unit,
@@ -89,7 +104,7 @@ fun TvScreen(
 
     // Auto-start first favorite open-air HLS channel when entering TV with no active stream.
     LaunchedEffect(channels, isTabActive) {
-        if (isTabActive && !tvState.hasActiveSession && channels.isNotEmpty()) {
+        if (isTabActive && !tvState.hasActiveSession && !webTvState.hasActiveSession && channels.isNotEmpty()) {
             val openAir = channels.filterNot { it.isWebChannel }
             val byId = openAir.associateBy { it.id }
             val initial = favoriteIds.firstNotNullOfOrNull { byId[it] } ?: openAir.firstOrNull()
@@ -99,10 +114,11 @@ fun TvScreen(
         }
     }
 
-    val activeChannel = tvState.activeChannel
-    val isBuffering = tvState.isBuffering
-    val playerError = tvState.errorMessage
-    val isMuted = tvState.isMuted
+    val isWebActive = webTvState.hasActiveSession
+    val activeChannel = if (isWebActive) webTvState.activeChannel else tvState.activeChannel
+    val isBuffering = if (isWebActive) webTvState.isLoading else tvState.isBuffering
+    val playerError = if (isWebActive) null else tvState.errorMessage
+    val isMuted = if (isWebActive) webTvState.isMuted else tvState.isMuted
 
     val spanishCollator = remember {
         Collator.getInstance(Locale("es", "ES")).apply { strength = Collator.PRIMARY }
@@ -175,13 +191,28 @@ fun TvScreen(
                         .background(Color.Black)
                 ) {
                     if (isTabActive) {
-                        TvVideoSurface(
-                            exoPlayer = exoPlayer,
-                            showController = true,
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        if (isWebActive) {
+                            WebTvSurface(
+                                webTvState = webTvState,
+                                forceVideoFocus = webTvState.isVideoFocused,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            TvVideoSurface(
+                                exoPlayer = exoPlayer,
+                                showController = true,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
-                    if (isBuffering && playerError == null) {
+                    if (isWebActive && webTvState.progress in 1..99) {
+                        LinearProgressIndicator(
+                            progress = { webTvState.progress / 100f },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.BottomCenter)
+                        )
+                    } else if (!isWebActive && isBuffering && playerError == null) {
                         CircularProgressIndicator(
                             color = Color.White,
                             modifier = Modifier.align(Alignment.Center)
@@ -274,6 +305,66 @@ fun TvScreen(
                             imageVector = Icons.Outlined.Fullscreen,
                             contentDescription = stringResource(R.string.tv_fullscreen)
                         )
+                    }
+                }
+
+                if (isWebActive) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        TextButton(
+                            onClick = onWebToggleVideoFocus,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier.testTag("web_tv_focus_button")
+                        ) {
+                            Icon(
+                                imageVector = if (webTvState.isVideoFocused) Icons.Outlined.Language
+                                else Icons.Outlined.AspectRatio,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = if (webTvState.isVideoFocused) "Ver web" else "Ajustar vídeo",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = onWebReload) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Refresh,
+                                    contentDescription = "Recargar",
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            IconButton(onClick = onWebClearSession) {
+                                Icon(
+                                    imageVector = Icons.Outlined.DeleteSweep,
+                                    contentDescription = "Borrar sesión local",
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                            activeChannel?.streamUrl?.let { url ->
+                                IconButton(
+                                    onClick = {
+                                        runCatching {
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.OpenInBrowser,
+                                        contentDescription = "Abrir en navegador",
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
