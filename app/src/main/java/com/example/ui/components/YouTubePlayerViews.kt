@@ -3,6 +3,11 @@ package com.example.ui.components
 import android.content.Intent
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,12 +33,16 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.OpenInBrowser
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -270,6 +279,25 @@ fun YouTubeInlinePlayerCard(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (youtubeState.isFallbackWebMode) {
+                        IconButton(
+                            onClick = { YouTubePlayerHolder.toggleFallbackVideoFocus() },
+                            modifier = Modifier.testTag("youtube_fallback_focus_toggle")
+                        ) {
+                            Icon(
+                                imageVector = if (youtubeState.isFallbackVideoFocused) {
+                                    Icons.Outlined.Language
+                                } else {
+                                    Icons.Outlined.AspectRatio
+                                },
+                                contentDescription = stringResource(
+                                    if (youtubeState.isFallbackVideoFocused) R.string.yt_show_web
+                                    else R.string.yt_focus_video
+                                ),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
                     IconButton(onClick = onToggleMute) {
                         Icon(
                             imageVector = if (youtubeState.isMuted) Icons.AutoMirrored.Outlined.VolumeOff
@@ -407,6 +435,25 @@ fun YouTubeFullscreenPlayer(
                         Icon(
                             imageVector = Icons.Filled.SkipNext,
                             contentDescription = stringResource(R.string.playlist_next),
+                            tint = Color.White
+                        )
+                    }
+                }
+                if (youtubeState.isFallbackWebMode) {
+                    IconButton(
+                        onClick = { YouTubePlayerHolder.toggleFallbackVideoFocus() },
+                        modifier = Modifier.testTag("youtube_fullscreen_focus_toggle")
+                    ) {
+                        Icon(
+                            imageVector = if (youtubeState.isFallbackVideoFocused) {
+                                Icons.Outlined.Language
+                            } else {
+                                Icons.Outlined.AspectRatio
+                            },
+                            contentDescription = stringResource(
+                                if (youtubeState.isFallbackVideoFocused) R.string.yt_show_web
+                                else R.string.yt_focus_video
+                            ),
                             tint = Color.White
                         )
                     }
@@ -553,3 +600,116 @@ fun FloatingYouTubeMiniPopup(
         }
     }
 }
+
+/**
+ * Persistent bottom mini-bar shown when a standalone YouTube video is playing in audio-only mode.
+ * Keeps playback controls and a 1-tap "Ver vídeo" restore button visible above navigation.
+ */
+@Composable
+fun YouTubeAudioMiniBar(
+    youtubeState: YouTubePlaybackState,
+    visible: Boolean,
+    onTogglePlayPause: () -> Unit,
+    onToggleMute: () -> Unit,
+    onShowVideo: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val article = youtubeState.activeArticle
+    AnimatedVisibility(
+        visible = visible && youtubeState.hasActiveSession && article != null,
+        enter = slideInVertically { it } + fadeIn(),
+        exit = slideOutVertically { it } + fadeOut(),
+        modifier = modifier
+    ) {
+        if (article != null) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                tonalElevation = 4.dp,
+                shadowElevation = 6.dp,
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .clickable(onClick = onShowVideo)
+                    .testTag("youtube_audio_mini_bar")
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
+                ) {
+                    SourceMicroBadge(article.sourceShortBadge, article.sourceAccentHex)
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = article.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "${article.sourceName} · ${stringResource(R.string.yt_audio_only_active)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (youtubeState.isPlaying) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    IconButton(
+                        onClick = onShowVideo,
+                        modifier = Modifier.testTag("youtube_audio_show_video")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.SmartDisplay,
+                            contentDescription = stringResource(R.string.yt_watch_in_app),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(
+                        onClick = onTogglePlayPause,
+                        modifier = Modifier.testTag("youtube_audio_play_pause")
+                    ) {
+                        if (youtubeState.isBuffering) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(
+                                imageVector = if (youtubeState.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                contentDescription = if (youtubeState.isPlaying) stringResource(R.string.radio_pause)
+                                else stringResource(R.string.radio_play),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = onToggleMute,
+                        modifier = Modifier.testTag("youtube_audio_mute")
+                    ) {
+                        Icon(
+                            imageVector = if (youtubeState.isMuted) Icons.AutoMirrored.Outlined.VolumeOff
+                            else Icons.AutoMirrored.Outlined.VolumeUp,
+                            contentDescription = if (youtubeState.isMuted) stringResource(R.string.tv_unmute)
+                            else stringResource(R.string.tv_mute),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.testTag("youtube_audio_close")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Stop,
+                            contentDescription = stringResource(R.string.yt_close_player),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+

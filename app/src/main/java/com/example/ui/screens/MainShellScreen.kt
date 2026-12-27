@@ -59,6 +59,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -109,6 +110,7 @@ import com.example.ui.components.TvFullscreenPlayer
 import com.example.ui.components.TvVideoSurface
 import com.example.ui.components.WebTvFullscreenPlayer
 import com.example.ui.components.WebTvSurface
+import com.example.ui.components.YouTubeAudioMiniBar
 import com.example.ui.components.YouTubeFullscreenPlayer
 import com.example.ui.components.YouTubeVideoSurface
 import com.example.ui.viewmodel.DigestViewModel
@@ -496,7 +498,16 @@ fun MainShellScreen(
                     onTogglePlayPause = { FeedPlaylistController.togglePlayPause(context) },
                     onNext = { FeedPlaylistController.skipNext() },
                     onStop = { FeedPlaylistController.stop(context) },
-                    onTapOpenQueue = { showFeedQueueSheet = true }
+                    onTapOpenQueue = { showFeedQueueSheet = true },
+                    onShowVideo = { FeedPlaylistController.setAudioOnly(false) }
+                )
+                YouTubeAudioMiniBar(
+                    youtubeState = youtubeState,
+                    visible = youtubeState.hasActiveSession && youtubeState.isAudioOnly && !feedPlaylistState.isActive && !hasAnyTvSession,
+                    onTogglePlayPause = { YouTubePlayerHolder.togglePlayPause() },
+                    onToggleMute = { YouTubePlayerHolder.toggleMute() },
+                    onShowVideo = { YouTubePlayerHolder.setAudioOnly(false) },
+                    onClose = { YouTubePlayerHolder.stopAndClose(context) }
                 )
                 PersistentMiniPlayer(
                     state = radioPlayback,
@@ -771,6 +782,18 @@ fun MainShellScreen(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 12.dp, bottom = 12.dp)
+                )
+            }
+
+            // Keep the persistent WebView attached to a live window hierarchy in audio-only mode
+            // so Android/Chromium never suspends background audio playback.
+            if (youtubeState.hasActiveSession && youtubeState.isAudioOnly && !hasAnyTvSession) {
+                YouTubeVideoSurface(
+                    youtubeState = youtubeState,
+                    modifier = Modifier
+                        .size(1.dp)
+                        .alpha(0f)
+                        .align(Alignment.BottomStart)
                 )
             }
         }

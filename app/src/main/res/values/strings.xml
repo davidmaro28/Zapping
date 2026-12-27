@@ -51,6 +51,9 @@
     <string name="yt_watch_in_app">Ver vídeo</string>
     <string name="yt_close_player">Cerrar reproductor de YouTube</string>
     <string name="yt_audio_only_short">Solo audio</string>
+    <string name="yt_audio_only_active">YouTube · Solo audio</string>
+    <string name="yt_show_web">Ver web</string>
+    <string name="yt_focus_video">Ajustar vídeo</string>
     <string name="reader_close">Volver a prensa</string>
     <string name="reader_share">Compartir noticia</string>
     <string name="reader_open_external">Abrir en navegador</string>

@@ -71,6 +71,7 @@ fun FeedPlaylistMiniBar(
     onNext: () -> Unit,
     onStop: () -> Unit,
     onTapOpenQueue: () -> Unit,
+    onShowVideo: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val item = state.currentItem
@@ -130,6 +131,18 @@ fun FeedPlaylistMiniBar(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+                    if (onShowVideo != null && state.audioOnly && item.sourceKind == FeedSourceKind.YOUTUBE) {
+                        IconButton(
+                            onClick = onShowVideo,
+                            modifier = Modifier.testTag("feed_mini_show_video")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.SmartDisplay,
+                                contentDescription = stringResource(R.string.yt_watch_in_app),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                     IconButton(
                         onClick = onTogglePlayPause,
