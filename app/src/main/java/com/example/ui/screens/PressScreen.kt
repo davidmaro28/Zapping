@@ -21,11 +21,15 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.StarBorder
@@ -66,9 +70,12 @@ import com.example.data.model.FeedArticle
 import com.example.data.model.FeedSource
 import com.example.data.model.FeedSourceKind
 import com.example.data.model.PressUiState
+import com.example.media.FeedPlaylistScope
+import com.example.media.FeedPlaylistState
+import com.example.media.YouTubePlaybackState
 import com.example.ui.components.EmailQuickLaunchRow
 import com.example.ui.components.SourceMicroBadge
-import com.example.ui.components.openExternalUrl
+import com.example.ui.components.YouTubeInlinePlayerCard
 
 @Composable
 fun PressScreen(
@@ -78,8 +85,23 @@ fun PressScreen(
     isRefreshing: Boolean,
     readArticleIds: Set<String>,
     dailyLimit: Int,
+    youtubeState: YouTubePlaybackState,
+    feedPlaylistState: FeedPlaylistState,
+    isTabActive: Boolean,
     onRefresh: () -> Unit,
     onMarkRead: (FeedArticle) -> Unit,
+    onOpenArticle: (FeedArticle) -> Unit,
+    onPlayYouTube: (FeedArticle) -> Unit,
+    onListenArticle: (FeedArticle) -> Unit,
+    onStartFeedPlaylist: (List<FeedArticle>, FeedPlaylistScope) -> Unit,
+    onYouTubeTogglePlayPause: () -> Unit,
+    onYouTubeToggleMute: () -> Unit,
+    onYouTubeEnterFullscreen: () -> Unit,
+    onYouTubeSwitchAudioOnly: () -> Unit,
+    onYouTubeReload: () -> Unit,
+    onYouTubeClose: () -> Unit,
+    onPlaylistSkipPrev: () -> Unit,
+    onPlaylistSkipNext: () -> Unit,
     onOpenDigest: () -> Unit,
     onAddSource: () -> Unit,
     onManageSources: () -> Unit,
@@ -117,11 +139,36 @@ fun PressScreen(
     val allReadOrCapped = boundedArticles.isNotEmpty() &&
         (readInEdition >= boundedArticles.size || filteredArticles.size > boundedArticles.size)
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    val allFavArticles = remember(activeArticles, activeFavSourceIds) {
+        activeArticles.filter { it.sourceId in activeFavSourceIds }
+    }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        // Pinned in-app YouTube player card when a video is playing in video mode
+        if (youtubeState.hasActiveSession && !youtubeState.isAudioOnly) {
+            YouTubeInlinePlayerCard(
+                youtubeState = youtubeState,
+                isAttachedHere = isTabActive,
+                showSkipControls = feedPlaylistState.isActive && feedPlaylistState.isPlaylistMode,
+                onTogglePlayPause = onYouTubeTogglePlayPause,
+                onToggleMute = onYouTubeToggleMute,
+                onEnterFullscreen = onYouTubeEnterFullscreen,
+                onSwitchAudioOnly = onYouTubeSwitchAudioOnly,
+                onReload = onYouTubeReload,
+                onClose = onYouTubeClose,
+                onSkipPrev = onPlaylistSkipPrev,
+                onSkipNext = onPlaylistSkipNext,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp)
+            )
+        }
+
+        LazyColumn(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
         // AI Daily Digest Hero Card
         item {
             Surface(
@@ -195,6 +242,88 @@ fun PressScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 EmailQuickLaunchRow(context = context)
+            }
+        }
+
+        // Continuous Feed Playlist Card (Newspaper Audio + YouTube Video/Audio)
+        if (activeArticles.isNotEmpty()) {
+            item {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("feed_playlist_hero_card")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.QueueMusic,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.playlist_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                                Text(
+                                    text = "Escucha prensa y YouTube en cola continua con anuncio del medio y título.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Button(
+                                onClick = { onStartFeedPlaylist(activeArticles, FeedPlaylistScope.ALL) },
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("playlist_play_all_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(stringResource(R.string.playlist_play_all))
+                            }
+                            OutlinedButton(
+                                onClick = { onStartFeedPlaylist(allFavArticles, FeedPlaylistScope.FAVORITES) },
+                                enabled = allFavArticles.isNotEmpty(),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("playlist_play_favorites_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Star,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    if (allFavArticles.isNotEmpty()) "${stringResource(R.string.playlist_play_favorites)} (${allFavArticles.size})"
+                                    else stringResource(R.string.playlist_play_favorites)
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -414,13 +543,26 @@ fun PressScreen(
                 } else {
                     items(boundedArticles, key = { it.idHash }) { article ->
                         val isRead = article.idHash in readArticleIds
+                        val isSpeakingThis = feedPlaylistState.isActive &&
+                            feedPlaylistState.currentItem?.idHash == article.idHash &&
+                            feedPlaylistState.isPlaying
+                        val isPlayingYtThis = youtubeState.hasActiveSession &&
+                            youtubeState.activeArticle?.idHash == article.idHash &&
+                            youtubeState.isPlaying
                         EditorialArticleCard(
                             article = article,
                             isRead = isRead,
+                            isActiveAudio = isSpeakingThis,
+                            isActiveVideo = isPlayingYtThis,
                             onOpen = {
                                 onMarkRead(article)
-                                openExternalUrl(context, article.link)
+                                if (article.sourceKind == FeedSourceKind.YOUTUBE) {
+                                    onPlayYouTube(article)
+                                } else {
+                                    onOpenArticle(article)
+                                }
                             },
+                            onListen = { onListenArticle(article) },
                             onMarkRead = { onMarkRead(article) }
                         )
                     }
@@ -438,22 +580,31 @@ fun PressScreen(
             }
         }
     }
+    }
 }
 
 @Composable
 private fun EditorialArticleCard(
     article: FeedArticle,
     isRead: Boolean,
+    isActiveAudio: Boolean,
+    isActiveVideo: Boolean,
     onOpen: () -> Unit,
+    onListen: () -> Unit,
     onMarkRead: () -> Unit
 ) {
+    val isHighlighted = isActiveAudio || isActiveVideo
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        color = if (isHighlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+        else MaterialTheme.colorScheme.surfaceContainerLowest,
         shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(
+            width = if (isHighlighted) 1.5.dp else 1.dp,
+            color = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+        ),
         modifier = Modifier
             .fillMaxWidth()
-            .alpha(if (isRead) 0.68f else 1f)
+            .alpha(if (isRead && !isHighlighted) 0.68f else 1f)
             .clickable(onClick = onOpen)
             .testTag("article_card_${article.idHash.take(8)}")
     ) {
@@ -531,8 +682,52 @@ private fun EditorialArticleCard(
             Spacer(modifier = Modifier.height(4.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                if (article.sourceKind == FeedSourceKind.NEWSPAPER) {
+                    TextButton(
+                        onClick = onListen,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.testTag("listen_article_${article.idHash.take(8)}")
+                    ) {
+                        Icon(
+                            imageVector = if (isActiveAudio) Icons.Filled.Pause else Icons.Outlined.Headphones,
+                            contentDescription = null,
+                            tint = if (isActiveAudio) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (isActiveAudio) stringResource(R.string.press_pause_article)
+                            else stringResource(R.string.press_listen_article),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (isActiveAudio) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.secondary
+                        )
+                    }
+                } else {
+                    TextButton(
+                        onClick = onOpen,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.testTag("watch_youtube_${article.idHash.take(8)}")
+                    ) {
+                        Icon(
+                            imageVector = if (isActiveVideo) Icons.Filled.Pause else Icons.Outlined.PlayCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (isActiveVideo) "Reproduciendo" else stringResource(R.string.yt_watch_in_app),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
                 TextButton(
                     onClick = onMarkRead,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)

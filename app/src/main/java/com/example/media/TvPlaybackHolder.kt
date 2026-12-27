@@ -108,8 +108,10 @@ object TvPlaybackHolder {
     }
 
     private fun startStream(context: Context, channel: MediaChannel) {
-        // Pause background radio automatically so audio never overlaps with live TV.
+        // Pause background radio and news/YouTube playback automatically so audio never overlaps.
         PlaybackControllerHolder.pauseForTv()
+        FeedPlaylistController.stop(context)
+        YouTubePlayerHolder.stopAndClose(context)
         val exo = ensurePlayer(context)
         val builder = MediaItem.Builder().setUri(channel.streamUrl.toUri())
         if (channel.streamUrl.contains(".m3u8", ignoreCase = true)) {

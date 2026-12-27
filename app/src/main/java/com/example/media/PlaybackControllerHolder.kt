@@ -96,6 +96,8 @@ object PlaybackControllerHolder {
     }
 
     fun playStation(context: Context, station: MediaChannel) {
+        FeedPlaylistController.stop(context)
+        YouTubePlayerHolder.stopAndClose(context)
         currentStation = station
         val c = controller
         if (c == null) {

@@ -222,9 +222,11 @@ object WebTvPlayerHolder {
     fun playChannel(context: Context, channel: MediaChannel) {
         val appContext = context.applicationContext
         appContextRef = appContext
-        // Ensure radio & HLS TV stop so audio never overlaps.
+        // Ensure radio, HLS TV, and news/YouTube stop so audio never overlaps.
         PlaybackControllerHolder.pauseForTv()
         TvPlaybackHolder.stopAndClose()
+        FeedPlaylistController.stop(appContext)
+        YouTubePlayerHolder.stopAndClose(appContext)
 
         val current = _state.value
         val wv = ensureWebView(appContext)

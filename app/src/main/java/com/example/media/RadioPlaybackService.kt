@@ -31,8 +31,12 @@ import com.example.MainActivity
 import com.example.R
 import com.example.data.local.LocalUserDataStore
 import com.example.data.model.ChannelType
+import com.example.data.model.FeedArticle
+import com.example.data.model.FeedSource
+import com.example.data.model.FeedSourceKind
 import com.example.data.model.MediaChannel
 import com.example.data.model.SpainCatalog
+import com.example.data.network.RssRepository
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -67,6 +71,10 @@ class RadioPlaybackService : MediaLibraryService() {
     private val warmPlayers = LinkedHashMap<String, ExoPlayer>(4, 0.75f, true)
     private var activeChannelId: String? = null
     private var warmPreloadJob: Job? = null
+    private val rssRepo = RssRepository()
+    private lateinit var feedAutoPlayer: FeedAutoPlayer
+    private var lastExoPlayer: ExoPlayer? = null
+    private var feedFetchInProgress = false
 
     private val spanishCollator = Collator.getInstance(Locale("es", "ES")).apply {
         strength = Collator.PRIMARY
@@ -154,7 +162,18 @@ class RadioPlaybackService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
             val items = when (parentId) {
                 ROOT_ID -> buildRootFolders()
+                FOLDER_ALL -> listOf(
+                    buildFolderItem(
+                        FOLDER_CATEGORIES,
+                        "Categorías de radio",
+                        "${buildCategoryFolders().size} grupos"
+                    )
+                ) + getStationsForFolder(FOLDER_ALL).map(::toPlayableMediaItem)
                 FOLDER_CATEGORIES -> buildCategoryFolders()
+                FOLDER_NEWS_FEED -> {
+                    ensureAutoFeedLoadedAsync()
+                    buildNewsFeedChildren()
+                }
                 else -> getStationsForFolder(parentId).map(::toPlayableMediaItem)
             }
             val safePage = page.coerceAtLeast(0)
@@ -236,6 +255,15 @@ class RadioPlaybackService : MediaLibraryService() {
             startIndex: Int,
             startPositionMs: Long
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val firstId = mediaItems.firstOrNull()?.mediaId
+            if (firstId != null && isFeedAudioMediaId(firstId)) {
+                startFeedAudioFromAuto(firstId)
+                val currentItem = feedAutoPlayer.currentMediaItem ?: mediaItems.first()
+                return Futures.immediateFuture(
+                    MediaSession.MediaItemsWithStartPosition(listOf(currentItem), 0, C.TIME_UNSET)
+                )
+            }
+            switchBackToExoPlayerIfNeeded()
             val resolved = mediaItems.mapNotNull(::resolveMediaItem)
             val safeIndex = if (resolved.isEmpty()) 0 else startIndex.coerceIn(0, resolved.lastIndex)
             return Futures.immediateFuture(
@@ -283,6 +311,17 @@ class RadioPlaybackService : MediaLibraryService() {
         mediaSourceFactory = DefaultMediaSourceFactory(httpDataSourceFactory)
 
         val initialPlayer = buildAudioOnlyPlayer(handleAudioFocus = true)
+        lastExoPlayer = initialPlayer
+        feedAutoPlayer = FeedAutoPlayer(
+            appContext = applicationContext,
+            looper = android.os.Looper.getMainLooper(),
+            defaultArtworkUriProvider = { defaultArtworkUri }
+        )
+        FeedPlaylistController.onPlaylistStateChangedForAuto = {
+            if (mediaLibrarySession?.player === feedAutoPlayer) {
+                feedAutoPlayer.notifyStateUpdated()
+            }
+        }
 
         val sessionActivityIntent = PendingIntent.getActivity(
             this,
@@ -354,10 +393,16 @@ class RadioPlaybackService : MediaLibraryService() {
     private fun activateStation(station: MediaChannel) {
         val warmEnabled = localStore.preferences.value.radioWarmPoolEnabled
         val session = mediaLibrarySession ?: return
+        switchBackToExoPlayerIfNeeded()
 
         if (!warmEnabled) {
             releaseInactiveWarmPlayers(stopActive = false)
-            val player = session.player as? ExoPlayer ?: buildAudioOnlyPlayer(true).also { session.setPlayer(it) }
+            val player = session.player as? ExoPlayer
+                ?: lastExoPlayer
+                ?: buildAudioOnlyPlayer(true).also {
+                    lastExoPlayer = it
+                    session.setPlayer(it)
+                }
             player.setAudioAttributes(audioAttributes, true)
             player.volume = 1f
             player.setMediaItem(toPlayableMediaItem(station))
@@ -404,11 +449,15 @@ class RadioPlaybackService : MediaLibraryService() {
         val previousSessionPlayer = session.player
         warmPlayers[station.id] = target
         activeChannelId = station.id
+        lastExoPlayer = target
         if (session.player !== target) {
             session.setPlayer(target)
         }
         // Release the placeholder initial player created in onCreate() if it was never added to warmPlayers.
-        if (previousSessionPlayer !== target && warmPlayers.values.none { it === previousSessionPlayer }) {
+        if (previousSessionPlayer !== target &&
+            previousSessionPlayer !== feedAutoPlayer &&
+            warmPlayers.values.none { it === previousSessionPlayer }
+        ) {
             runCatching { previousSessionPlayer.release() }
         }
 
@@ -491,12 +540,13 @@ class RadioPlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         warmPreloadJob?.cancel()
+        FeedPlaylistController.onPlaylistStateChangedForAuto = null
         serviceScope.cancel()
         val sessionPlayer = mediaLibrarySession?.player
         val sessionInPool = sessionPlayer != null && warmPlayers.values.any { it === sessionPlayer }
         warmPlayers.values.forEach { runCatching { it.release() } }
         warmPlayers.clear()
-        if (sessionPlayer != null && !sessionInPool) {
+        if (sessionPlayer != null && !sessionInPool && sessionPlayer !== feedAutoPlayer) {
             runCatching { sessionPlayer.release() }
         }
         mediaLibrarySession?.release()
@@ -557,7 +607,6 @@ class RadioPlaybackService : MediaLibraryService() {
         val favCount = localStore.preferences.value.favoriteRadioIds.count { id ->
             stations.any { it.id == id }
         }
-        val categoriesCount = buildCategoryFolders().size
 
         // Top-level root fits cleanly within Android Auto's 4-tab limit.
         return listOf(
@@ -566,10 +615,183 @@ class RadioPlaybackService : MediaLibraryService() {
                 "Favoritas",
                 if (favCount > 0) "$favCount emisoras" else "Marca tus favoritas en el móvil"
             ),
-            buildFolderItem(FOLDER_ALL, "Todas (A–Z)", "${stations.size} emisoras"),
-            buildFolderItem(FOLDER_CATEGORIES, "Categorías", "$categoriesCount grupos"),
+            buildFolderItem(FOLDER_ALL, "Radios", "${stations.size} emisoras · Categorías"),
+            buildFolderItem(FOLDER_NEWS_FEED, "Feed (Audio)", "Prensa y YouTube · solo audio"),
             buildFolderItem(FOLDER_TV_AUDIO, "TV (Audio)", "$tvCount canales · solo audio")
         )
+    }
+
+    private fun isFeedAudioMediaId(mediaId: String): Boolean {
+        return mediaId == ITEM_FEED_PLAY_ALL ||
+            mediaId == ITEM_FEED_PLAY_FAVS ||
+            mediaId.startsWith(PREFIX_FEED_ITEM)
+    }
+
+    private fun switchBackToExoPlayerIfNeeded() {
+        val session = mediaLibrarySession ?: return
+        if (session.player === feedAutoPlayer) {
+            FeedPlaylistController.stop(applicationContext)
+            val exo = lastExoPlayer ?: buildAudioOnlyPlayer(handleAudioFocus = true).also {
+                lastExoPlayer = it
+            }
+            session.setPlayer(exo)
+        }
+    }
+
+    private fun activeFeedSources(): List<FeedSource> {
+        val prefs = localStore.preferences.value
+        val defaults = SpainCatalog.defaultFeedSources.filterNot { it.id in prefs.hiddenDefaultFeedIds }
+        val custom = localStore.customFeeds.value.map { feed ->
+            val isYt = feed.feedType == "youtube_rss"
+            FeedSource(
+                id = "custom_${feed.id}",
+                name = feed.name,
+                shortBadge = if (isYt) "YT" else feed.name.take(2).uppercase(),
+                url = feed.url,
+                kind = if (isYt) FeedSourceKind.YOUTUBE else FeedSourceKind.NEWSPAPER,
+                category = feed.category,
+                accentColorHex = if (isYt) 0xFFCC2B24 else 0xFF2E6A60,
+                customDocId = feed.id
+            )
+        }
+        return defaults + custom
+    }
+
+    private fun ensureAutoFeedLoadedAsync() {
+        if (FeedPlaylistController.cachedArticles.value.isNotEmpty() || feedFetchInProgress) return
+        feedFetchInProgress = true
+        serviceScope.launch {
+            try {
+                val (articles, _) = rssRepo.fetchAllFeeds(activeFeedSources())
+                FeedPlaylistController.updateCachedArticles(articles)
+                mediaLibrarySession?.notifyChildrenChanged(
+                    FOLDER_NEWS_FEED,
+                    buildNewsFeedChildren().size,
+                    null
+                )
+            } finally {
+                feedFetchInProgress = false
+            }
+        }
+    }
+
+    private fun buildNewsFeedChildren(): List<MediaItem> {
+        val articles = FeedPlaylistController.cachedArticles.value
+        val favSourceIds = localStore.preferences.value.favoriteFeedIds.toSet()
+        val favArticles = articles.filter { it.sourceId in favSourceIds }
+
+        val items = mutableListOf<MediaItem>()
+        items.add(
+            buildPlayableFeedActionItem(
+                id = ITEM_FEED_PLAY_ALL,
+                title = "Escuchar todo el feed",
+                subtitle = if (articles.isNotEmpty()) "${articles.size} noticias y vídeos (solo audio)"
+                else "Cargando titulares… (solo audio)"
+            )
+        )
+        items.add(
+            buildPlayableFeedActionItem(
+                id = ITEM_FEED_PLAY_FAVS,
+                title = "Solo favoritas",
+                subtitle = if (favArticles.isNotEmpty()) "${favArticles.size} de tus fuentes favoritas (solo audio)"
+                else "Marca fuentes ★ en el móvil"
+            )
+        )
+        articles.take(25).forEach { article ->
+            items.add(toPlayableFeedArticleItem(article))
+        }
+        return items
+    }
+
+    private fun startFeedAudioFromAuto(mediaId: String) {
+        val session = mediaLibrarySession ?: return
+        releaseInactiveWarmPlayers(stopActive = true)
+        if (session.player !== feedAutoPlayer) {
+            session.setPlayer(feedAutoPlayer)
+        }
+        serviceScope.launch {
+            var articles = FeedPlaylistController.cachedArticles.value
+            if (articles.isEmpty()) {
+                val (loaded, _) = rssRepo.fetchAllFeeds(activeFeedSources())
+                FeedPlaylistController.updateCachedArticles(loaded)
+                articles = loaded
+            }
+            if (articles.isEmpty()) return@launch
+
+            val favSourceIds = localStore.preferences.value.favoriteFeedIds.toSet()
+            when {
+                mediaId == ITEM_FEED_PLAY_FAVS -> {
+                    val favList = articles.filter { it.sourceId in favSourceIds }
+                    if (favList.isNotEmpty()) {
+                        FeedPlaylistController.startPlaylist(
+                            context = applicationContext,
+                            items = favList,
+                            playlistScope = FeedPlaylistScope.FAVORITES,
+                            audioOnly = true,
+                            startIndex = 0
+                        )
+                    }
+                }
+                mediaId == ITEM_FEED_PLAY_ALL -> {
+                    FeedPlaylistController.startPlaylist(
+                        context = applicationContext,
+                        items = articles,
+                        playlistScope = FeedPlaylistScope.ALL,
+                        audioOnly = true,
+                        startIndex = 0
+                    )
+                }
+                mediaId.startsWith(PREFIX_FEED_ITEM) -> {
+                    val targetHash = mediaId.removePrefix(PREFIX_FEED_ITEM)
+                    val idx = articles.indexOfFirst { it.idHash == targetHash }.coerceAtLeast(0)
+                    FeedPlaylistController.startPlaylist(
+                        context = applicationContext,
+                        items = articles,
+                        playlistScope = FeedPlaylistScope.ALL,
+                        audioOnly = true,
+                        startIndex = idx
+                    )
+                }
+            }
+            feedAutoPlayer.notifyStateUpdated()
+        }
+    }
+
+    private fun buildPlayableFeedActionItem(id: String, title: String, subtitle: String): MediaItem {
+        val metadata = MediaMetadata.Builder()
+            .setTitle(title)
+            .setSubtitle(subtitle)
+            .setArtist("Prensa y YouTube · Audio")
+            .setArtworkUri(defaultArtworkUri)
+            .setIsBrowsable(false)
+            .setIsPlayable(true)
+            .setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST)
+            .build()
+        return MediaItem.Builder()
+            .setMediaId(id)
+            .setMediaMetadata(metadata)
+            .build()
+    }
+
+    private fun toPlayableFeedArticleItem(article: FeedArticle): MediaItem {
+        val kind = if (article.sourceKind == FeedSourceKind.YOUTUBE) "YouTube (solo audio)" else "Prensa (audio)"
+        val artwork = article.imageUrl
+            ?.takeIf { it.startsWith("http", ignoreCase = true) }
+            ?.toUri()
+            ?: defaultArtworkUri
+        val metadata = MediaMetadata.Builder()
+            .setTitle(article.title)
+            .setSubtitle("${article.sourceName} · $kind")
+            .setArtist(article.sourceName)
+            .setArtworkUri(artwork)
+            .setIsBrowsable(false)
+            .setIsPlayable(true)
+            .setMediaType(MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE)
+            .build()
+        return MediaItem.Builder()
+            .setMediaId("$PREFIX_FEED_ITEM${article.idHash}")
+            .setMediaMetadata(metadata)
+            .build()
     }
 
     private fun buildCategoryFolders(): List<MediaItem> {
@@ -728,6 +950,10 @@ class RadioPlaybackService : MediaLibraryService() {
         const val FOLDER_REGIONAL = "pulso_folder_regional"
         const val FOLDER_TV_AUDIO = "pulso_folder_tv_audio"
         const val FOLDER_CUSTOM = "pulso_folder_custom"
+        const val FOLDER_NEWS_FEED = "pulso_folder_news_feed"
+        const val ITEM_FEED_PLAY_ALL = "zapping_feed_play_all"
+        const val ITEM_FEED_PLAY_FAVS = "zapping_feed_play_favs"
+        const val PREFIX_FEED_ITEM = "zapping_feed_item_"
 
         private const val EXTRA_CONTENT_STYLE_SUPPORTED =
             "android.media.browse.CONTENT_STYLE_SUPPORTED"

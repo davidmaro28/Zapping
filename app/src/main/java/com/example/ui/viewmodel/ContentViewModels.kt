@@ -13,6 +13,7 @@ import com.example.data.model.WeatherUiState
 import com.example.data.network.AiDigestRepository
 import com.example.data.network.RssRepository
 import com.example.data.network.WeatherRepository
+import com.example.media.FeedPlaylistController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
@@ -56,6 +57,7 @@ class PressViewModel(
                 if (articles.isEmpty() && partialError != null) {
                     _uiState.value = PressUiState.Error(partialError)
                 } else {
+                    FeedPlaylistController.updateCachedArticles(articles)
                     _uiState.value = PressUiState.Success(articles, partialError)
                 }
             } catch (e: CancellationException) {

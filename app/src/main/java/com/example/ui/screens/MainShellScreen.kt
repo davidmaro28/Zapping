@@ -83,17 +83,25 @@ import com.example.R
 import com.example.data.local.LocalUserDataStore
 import com.example.data.model.ChannelType
 import com.example.data.model.DigestUiState
+import com.example.data.model.FeedArticle
 import com.example.data.model.MediaChannel
 import com.example.data.model.PressUiState
 import com.example.data.model.WeatherUiState
+import com.example.media.FeedPlaylistController
+import com.example.media.FeedPlaylistScope
 import com.example.media.PlaybackControllerHolder
 import com.example.media.TvPlaybackHolder
 import com.example.media.WebTvPlayerHolder
+import com.example.media.YouTubePlayerHolder
 import com.example.ui.components.AddCustomChannelDialog
 import com.example.ui.components.AddCustomSourceDialog
 import com.example.ui.components.DailyDigestSheet
+import com.example.ui.components.FeedPlaylistMiniBar
+import com.example.ui.components.FeedPlaylistQueueSheet
 import com.example.ui.components.FloatingTvMiniPopup
 import com.example.ui.components.FloatingWebTvMiniPopup
+import com.example.ui.components.FloatingYouTubeMiniPopup
+import com.example.ui.components.InAppArticleReaderOverlay
 import com.example.ui.components.ManageSourcesSheet
 import com.example.ui.components.PersistentMiniPlayer
 import com.example.ui.components.SettingsSheet
@@ -101,6 +109,8 @@ import com.example.ui.components.TvFullscreenPlayer
 import com.example.ui.components.TvVideoSurface
 import com.example.ui.components.WebTvFullscreenPlayer
 import com.example.ui.components.WebTvSurface
+import com.example.ui.components.YouTubeFullscreenPlayer
+import com.example.ui.components.YouTubeVideoSurface
 import com.example.ui.viewmodel.DigestViewModel
 import com.example.ui.viewmodel.PressViewModel
 import com.example.ui.viewmodel.PulsoSessionViewModel
@@ -159,9 +169,12 @@ fun MainShellScreen(
     val radioPlayback by PlaybackControllerHolder.state.collectAsStateWithLifecycle()
     val tvState by TvPlaybackHolder.state.collectAsStateWithLifecycle()
     val webTvState by WebTvPlayerHolder.state.collectAsStateWithLifecycle()
+    val youtubeState by YouTubePlayerHolder.state.collectAsStateWithLifecycle()
+    val feedPlaylistState by FeedPlaylistController.state.collectAsStateWithLifecycle()
 
     val hasAnyTvSession = tvState.hasActiveSession || webTvState.hasActiveSession
     val isWebTvActive = webTvState.hasActiveSession
+    val hasYouTubeVideoSession = youtubeState.hasActiveSession && !youtubeState.isAudioOnly
 
     var currentTab by remember { mutableStateOf(PulsoTab.RADIO) }
     var showAddFeedDialog by remember { mutableStateOf(false) }
@@ -169,6 +182,8 @@ fun MainShellScreen(
     var addChannelDialogType by remember { mutableStateOf<ChannelType?>(null) }
     var showDigestSheet by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
+    var showFeedQueueSheet by remember { mutableStateOf(false) }
+    var openReaderArticle by remember { mutableStateOf<FeedArticle?>(null) }
     var hasAutoPlayedRadio by remember { mutableStateOf(false) }
     var userStoppedRadio by remember { mutableStateOf(false) }
     // Prevents auto-re-entering landscape fullscreen right after user tapped exit while holding sideways.
@@ -180,7 +195,9 @@ fun MainShellScreen(
         }
     }
 
-    val isAnyFullscreenRequested = tvState.isFullscreenRequested || webTvState.isFullscreenRequested
+    val isAnyFullscreenRequested = tvState.isFullscreenRequested ||
+        webTvState.isFullscreenRequested ||
+        youtubeState.isFullscreenRequested
 
     // Drive orientation when user explicitly requests/exits fullscreen via button.
     LaunchedEffect(isAnyFullscreenRequested) {
@@ -193,14 +210,23 @@ fun MainShellScreen(
 
     val isTvFullscreen = !isInPipMode &&
         hasAnyTvSession &&
-        (isAnyFullscreenRequested || (isLandscape && currentTab == PulsoTab.TV && !landscapeFullscreenDismissed))
+        (tvState.isFullscreenRequested || webTvState.isFullscreenRequested ||
+            (isLandscape && currentTab == PulsoTab.TV && !landscapeFullscreenDismissed))
 
-    // Hide system bars during immersive fullscreen TV playback and restore them afterward.
-    DisposableEffect(isTvFullscreen, view, activity) {
+    val isYouTubeFullscreen = !isInPipMode &&
+        !isTvFullscreen &&
+        hasYouTubeVideoSession &&
+        (youtubeState.isFullscreenRequested ||
+            (isLandscape && currentTab == PulsoTab.PRESS && openReaderArticle == null && !landscapeFullscreenDismissed))
+
+    val isAnyFullscreen = isTvFullscreen || isYouTubeFullscreen
+
+    // Hide system bars during immersive fullscreen video playback and restore them afterward.
+    DisposableEffect(isAnyFullscreen, view, activity) {
         val window = activity?.window
         if (window != null) {
             val insetsController = WindowCompat.getInsetsController(window, view)
-            if (isTvFullscreen) {
+            if (isAnyFullscreen) {
                 insetsController.systemBarsBehavior =
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 insetsController.hide(WindowInsetsCompat.Type.systemBars())
@@ -209,40 +235,46 @@ fun MainShellScreen(
             }
         }
         onDispose {
-            if (window != null && isTvFullscreen) {
+            if (window != null && isAnyFullscreen) {
                 WindowCompat.getInsetsController(window, view)
                     .show(WindowInsetsCompat.Type.systemBars())
             }
         }
     }
 
-    fun exitTvFullscreen() {
+    fun exitVideoFullscreen() {
         landscapeFullscreenDismissed = true
         TvPlaybackHolder.setFullscreenRequested(false)
         WebTvPlayerHolder.setFullscreenRequested(false)
+        YouTubePlayerHolder.setFullscreenRequested(false)
         activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }
 
-    // Native Android Picture-in-Picture mode (leaving the app while TV plays): video only.
-    if (isInPipMode && hasAnyTvSession) {
+    // Native Android Picture-in-Picture mode (leaving the app while TV or YouTube plays): video only.
+    if (isInPipMode && (hasAnyTvSession || hasYouTubeVideoSession)) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black)
         ) {
-            if (isWebTvActive) {
-                WebTvSurface(
+            when {
+                isWebTvActive -> WebTvSurface(
                     webTvState = webTvState,
                     forceVideoFocus = true,
                     modifier = Modifier.fillMaxSize()
                 )
-            } else {
-                val exo = remember(context) { TvPlaybackHolder.ensurePlayer(context) }
-                TvVideoSurface(
-                    exoPlayer = exo,
-                    showController = false,
+                hasYouTubeVideoSession -> YouTubeVideoSurface(
+                    youtubeState = youtubeState,
                     modifier = Modifier.fillMaxSize()
                 )
+                else -> {
+                    val exo = remember(context) { TvPlaybackHolder.ensurePlayer(context) }
+                    TvVideoSurface(
+                        exoPlayer = exo,
+                        showController = false,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
         return
@@ -254,7 +286,7 @@ fun MainShellScreen(
             if (isWebTvActive && webTvState.customFullscreenView != null) {
                 WebTvPlayerHolder.goBackInWebView()
             } else {
-                exitTvFullscreen()
+                exitVideoFullscreen()
             }
         }
         if (isWebTvActive) {
@@ -263,7 +295,7 @@ fun MainShellScreen(
                 onToggleMute = { WebTvPlayerHolder.toggleMute() },
                 onToggleVideoFocus = { WebTvPlayerHolder.toggleVideoFocus() },
                 onReload = { WebTvPlayerHolder.reload() },
-                onExitFullscreen = { exitTvFullscreen() }
+                onExitFullscreen = { exitVideoFullscreen() }
             )
         } else {
             val exo = remember(context) { TvPlaybackHolder.ensurePlayer(context) }
@@ -272,9 +304,27 @@ fun MainShellScreen(
                 tvState = tvState,
                 onToggleMute = { TvPlaybackHolder.toggleMute() },
                 onRetry = { TvPlaybackHolder.retry(context) },
-                onExitFullscreen = { exitTvFullscreen() }
+                onExitFullscreen = { exitVideoFullscreen() }
             )
         }
+        return
+    }
+
+    // True edge-to-edge fullscreen YouTube mode
+    if (isYouTubeFullscreen) {
+        BackHandler(enabled = true) {
+            exitVideoFullscreen()
+        }
+        YouTubeFullscreenPlayer(
+            youtubeState = youtubeState,
+            showSkipControls = feedPlaylistState.isActive && feedPlaylistState.isPlaylistMode,
+            onTogglePlayPause = { YouTubePlayerHolder.togglePlayPause() },
+            onToggleMute = { YouTubePlayerHolder.toggleMute() },
+            onReload = { YouTubePlayerHolder.reload() },
+            onSkipPrev = { FeedPlaylistController.skipPrevious() },
+            onSkipNext = { FeedPlaylistController.skipNext() },
+            onExitFullscreen = { exitVideoFullscreen() }
+        )
         return
     }
 
@@ -339,13 +389,15 @@ fun MainShellScreen(
         }
     }
 
-    LaunchedEffect(currentTab, radioStations, prefs.favoriteRadioIds, hasAnyTvSession) {
+    LaunchedEffect(currentTab, radioStations, prefs.favoriteRadioIds, hasAnyTvSession, youtubeState.hasActiveSession, feedPlaylistState.isActive) {
         if (
             currentTab == PulsoTab.RADIO &&
             !hasAutoPlayedRadio &&
             !userStoppedRadio &&
             !radioPlayback.hasActiveSession &&
             !hasAnyTvSession &&
+            !youtubeState.hasActiveSession &&
+            !feedPlaylistState.isActive &&
             radioStations.isNotEmpty()
         ) {
             val byId = radioStations.associateBy { it.id }
@@ -438,9 +490,17 @@ fun MainShellScreen(
         },
         bottomBar = {
             Column(modifier = Modifier.fillMaxWidth()) {
+                FeedPlaylistMiniBar(
+                    state = feedPlaylistState,
+                    visible = feedPlaylistState.isActive && !hasAnyTvSession,
+                    onTogglePlayPause = { FeedPlaylistController.togglePlayPause(context) },
+                    onNext = { FeedPlaylistController.skipNext() },
+                    onStop = { FeedPlaylistController.stop(context) },
+                    onTapOpenQueue = { showFeedQueueSheet = true }
+                )
                 PersistentMiniPlayer(
                     state = radioPlayback,
-                    visible = currentTab != PulsoTab.RADIO && !hasAnyTvSession,
+                    visible = currentTab != PulsoTab.RADIO && !hasAnyTvSession && !feedPlaylistState.isActive && !youtubeState.hasActiveSession,
                     onTogglePlayPause = {
                         userStoppedRadio = radioPlayback.isPlaying
                         PlaybackControllerHolder.togglePlayPause()
@@ -524,10 +584,63 @@ fun MainShellScreen(
                         isRefreshing = isPressRefreshing,
                         readArticleIds = readIds,
                         dailyLimit = prefs.dailyLimit,
+                        youtubeState = youtubeState,
+                        feedPlaylistState = feedPlaylistState,
+                        isTabActive = currentTab == PulsoTab.PRESS && openReaderArticle == null,
                         onRefresh = { pressVm.refreshFeeds(feedSources) },
                         onMarkRead = { article ->
                             sessionVm.markArticleRead(article.idHash)
                         },
+                        onOpenArticle = { article ->
+                            openReaderArticle = article
+                        },
+                        onPlayYouTube = { article ->
+                            userStoppedRadio = true
+                            ensureNotificationPermissionAndPlay {
+                                YouTubePlayerHolder.playArticle(context, article, audioOnly = false)
+                            }
+                        },
+                        onListenArticle = { article ->
+                            userStoppedRadio = true
+                            ensureNotificationPermissionAndPlay {
+                                FeedPlaylistController.playSingleArticle(context, article, audioOnly = true)
+                            }
+                        },
+                        onStartFeedPlaylist = { items, scope ->
+                            userStoppedRadio = true
+                            ensureNotificationPermissionAndPlay {
+                                FeedPlaylistController.startPlaylist(
+                                    context = context,
+                                    items = items,
+                                    playlistScope = scope,
+                                    audioOnly = false,
+                                    startIndex = 0
+                                )
+                            }
+                        },
+                        onYouTubeTogglePlayPause = { YouTubePlayerHolder.togglePlayPause() },
+                        onYouTubeToggleMute = { YouTubePlayerHolder.toggleMute() },
+                        onYouTubeEnterFullscreen = {
+                            landscapeFullscreenDismissed = false
+                            YouTubePlayerHolder.setFullscreenRequested(true)
+                        },
+                        onYouTubeSwitchAudioOnly = {
+                            if (feedPlaylistState.isActive) {
+                                FeedPlaylistController.setAudioOnly(true)
+                            } else {
+                                YouTubePlayerHolder.setAudioOnly(true)
+                            }
+                        },
+                        onYouTubeReload = { YouTubePlayerHolder.reload() },
+                        onYouTubeClose = {
+                            if (feedPlaylistState.isActive && feedPlaylistState.currentItem?.sourceKind == com.example.data.model.FeedSourceKind.YOUTUBE) {
+                                FeedPlaylistController.stop(context)
+                            } else {
+                                YouTubePlayerHolder.stopAndClose(context)
+                            }
+                        },
+                        onPlaylistSkipPrev = { FeedPlaylistController.skipPrevious() },
+                        onPlaylistSkipNext = { FeedPlaylistController.skipNext() },
                         onOpenDigest = {
                             showDigestSheet = true
                             if (digestState is DigestUiState.Idle) {
@@ -634,8 +747,87 @@ fun MainShellScreen(
                             .padding(end = 12.dp, bottom = 12.dp)
                     )
                 }
+            } else if ((currentTab != PulsoTab.PRESS || openReaderArticle != null) && hasYouTubeVideoSession) {
+                // Bottom-right floating mini-YouTube popup when navigating away from Press or reading an article
+                FloatingYouTubeMiniPopup(
+                    youtubeState = youtubeState,
+                    onTapReturnToPress = {
+                        openReaderArticle = null
+                        currentTab = PulsoTab.PRESS
+                    },
+                    onExpandFullscreen = {
+                        openReaderArticle = null
+                        currentTab = PulsoTab.PRESS
+                        landscapeFullscreenDismissed = false
+                        YouTubePlayerHolder.setFullscreenRequested(true)
+                    },
+                    onClose = {
+                        if (feedPlaylistState.isActive && feedPlaylistState.currentItem?.sourceKind == com.example.data.model.FeedSourceKind.YOUTUBE) {
+                            FeedPlaylistController.stop(context)
+                        } else {
+                            YouTubePlayerHolder.stopAndClose(context)
+                        }
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 12.dp, bottom = 12.dp)
+                )
             }
         }
+    }
+
+    // Full-screen in-app news article reader overlay (never leaves Zapping to external browser)
+    openReaderArticle?.let { article ->
+        val isBeingSpoken = feedPlaylistState.isActive &&
+            feedPlaylistState.currentItem?.idHash == article.idHash &&
+            feedPlaylistState.isPlaying
+        InAppArticleReaderOverlay(
+            article = article,
+            isRead = article.idHash in readIds,
+            isBeingSpoken = isBeingSpoken,
+            onListenToggle = {
+                userStoppedRadio = true
+                ensureNotificationPermissionAndPlay {
+                    FeedPlaylistController.playSingleArticle(context, article, audioOnly = true)
+                }
+            },
+            onToggleRead = { sessionVm.markArticleRead(article.idHash) },
+            onClose = { openReaderArticle = null }
+        )
+    }
+
+    if (showFeedQueueSheet) {
+        val allArticles = (pressState as? PressUiState.Success)?.articles.orEmpty()
+        val favIdsSet = activeFavoriteSources.map { it.id }.toSet()
+        val favArticles = allArticles.filter { it.sourceId in favIdsSet }
+        FeedPlaylistQueueSheet(
+            state = feedPlaylistState,
+            hasFavorites = favArticles.isNotEmpty(),
+            onSwitchScope = { newScope ->
+                val targetList = if (newScope == FeedPlaylistScope.FAVORITES) favArticles else allArticles
+                if (targetList.isNotEmpty()) {
+                    FeedPlaylistController.startPlaylist(
+                        context = context,
+                        items = targetList,
+                        playlistScope = newScope,
+                        audioOnly = feedPlaylistState.audioOnly,
+                        startIndex = 0
+                    )
+                }
+            },
+            onToggleAudioOnly = { audioOnly -> FeedPlaylistController.setAudioOnly(audioOnly) },
+            onSelectSpeechRate = { rate -> FeedPlaylistController.setSpeechRate(rate) },
+            onJumpToIndex = { idx -> FeedPlaylistController.jumpToIndex(idx) },
+            onTogglePlayPause = { FeedPlaylistController.togglePlayPause(context) },
+            onPrev = { FeedPlaylistController.skipPrevious() },
+            onNext = { FeedPlaylistController.skipNext() },
+            onStop = { FeedPlaylistController.stop(context) },
+            onReadArticle = { article ->
+                showFeedQueueSheet = false
+                openReaderArticle = article
+            },
+            onDismiss = { showFeedQueueSheet = false }
+        )
     }
 
     if (showAddFeedDialog) {

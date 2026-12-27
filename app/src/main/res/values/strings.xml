@@ -44,6 +44,22 @@
     <string name="press_open_outlook">Outlook</string>
     <string name="press_mail_hint">Accesos rápidos a tu correo</string>
     <string name="press_empty_feed">No se encontraron titulares en este filtro.</string>
+    <string name="press_listen_article">Escuchar</string>
+    <string name="press_pause_article">Pausar lectura</string>
+    <string name="press_listening_article">Escuchando</string>
+    <string name="press_open_in_app">Leer aquí</string>
+    <string name="yt_watch_in_app">Ver vídeo</string>
+    <string name="yt_close_player">Cerrar reproductor de YouTube</string>
+    <string name="yt_audio_only_short">Solo audio</string>
+    <string name="reader_close">Volver a prensa</string>
+    <string name="reader_share">Compartir noticia</string>
+    <string name="reader_open_external">Abrir en navegador</string>
+    <string name="playlist_title">Lista del feed</string>
+    <string name="playlist_play_all">Escuchar todo</string>
+    <string name="playlist_play_favorites">Favoritas</string>
+    <string name="playlist_previous">Anterior</string>
+    <string name="playlist_next">Siguiente</string>
+    <string name="playlist_open_reader">Leer artículo</string>
 
     <!-- TV -->
     <string name="tv_title">TV abierta</string>

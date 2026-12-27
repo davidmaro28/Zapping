@@ -24,6 +24,8 @@ import com.example.media.PlaybackControllerHolder
 import com.example.media.RadioPlaybackService
 import com.example.media.TvPlaybackHolder
 import com.example.media.WebTvPlayerHolder
+import com.example.media.YouTubePlayerHolder
+import com.example.media.FeedPlaylistController
 import com.example.ui.screens.MainShellScreen
 import com.example.ui.theme.PulsoDiarioTheme
 
@@ -46,6 +48,7 @@ class MainActivity : ComponentActivity() {
             val prefs by localStore.preferences.collectAsStateWithLifecycle()
             val tvState by TvPlaybackHolder.state.collectAsStateWithLifecycle()
             val webTvState by WebTvPlayerHolder.state.collectAsStateWithLifecycle()
+            val youtubeState by YouTubePlayerHolder.state.collectAsStateWithLifecycle()
             val isDark = prefs.darkMode
             val view = LocalView.current
 
@@ -56,9 +59,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Keep Android 12+ auto-enter PiP synchronized with active HLS or Web TV playback.
+            // Keep Android 12+ auto-enter PiP synchronized with active HLS TV, Web TV, or YouTube video playback.
             val shouldAutoEnterPip = (tvState.hasActiveSession && tvState.errorMessage == null) ||
-                webTvState.hasActiveSession
+                webTvState.hasActiveSession ||
+                (youtubeState.hasActiveSession && !youtubeState.isAudioOnly && youtubeState.errorMessage == null)
             LaunchedEffect(shouldAutoEnterPip) {
                 updatePipParams(shouldAutoEnter = shouldAutoEnterPip)
             }
@@ -73,8 +77,10 @@ class MainActivity : ComponentActivity() {
         super.onUserLeaveHint()
         val tvState = TvPlaybackHolder.state.value
         val webTvState = WebTvPlayerHolder.state.value
+        val youtubeState = YouTubePlayerHolder.state.value
         val shouldEnterPip = (tvState.hasActiveSession && tvState.errorMessage == null) ||
-            webTvState.hasActiveSession
+            webTvState.hasActiveSession ||
+            (youtubeState.hasActiveSession && !youtubeState.isAudioOnly && youtubeState.errorMessage == null)
         if (shouldEnterPip && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             try {
                 enterPictureInPictureMode(buildPipParams(autoEnter = false))
@@ -121,6 +127,8 @@ class MainActivity : ComponentActivity() {
         wasInPipBeforeStop = false
         TvPlaybackHolder.stopAndClose()
         WebTvPlayerHolder.stopAndClose(this)
+        YouTubePlayerHolder.stopAndClose(this)
+        FeedPlaylistController.stop(this)
         PlaybackControllerHolder.stop()
         runCatching { stopService(Intent(this, RadioPlaybackService::class.java)) }
         if (!isFinishing && !isDestroyed) {
@@ -132,6 +140,7 @@ class MainActivity : ComponentActivity() {
         if (isFinishing) {
             TvPlaybackHolder.release()
             WebTvPlayerHolder.release(this)
+            YouTubePlayerHolder.release(this)
         }
         super.onDestroy()
     }
